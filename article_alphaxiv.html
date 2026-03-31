@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google DeepMind — AutoHarness: LLM 에이전트 개선을 위한 코드 하네스 자동 합성</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">Google DeepMind — AutoHarness</span>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <span class="ah-company" style="background:rgba(52,211,153,0.12);color:var(--accent3);">GOOGLE DEEPMIND</span>
+  <h1 class="ah-title">AutoHarness: LLM 에이전트 개선을 위한 코드 하네스 자동 합성</h1>
+  <p class="ah-meta">Xinghua Lou 외, Google DeepMind · 2026.02.10 · <a href="https://www.alphaxiv.org/ko/overview/2603.03329v1" target="_blank">원문 보기</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 핵심 문제 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">1</div>
+      <h2>핵심 문제</h2>
+    </div>
+    <p>LLM은 뛰어난 추론 능력에도 불구하고, 구체적인 규칙이 적용되는 환경에서 <strong>규칙 위반 행동을 빈번하게 제안</strong>한다. 이는 모델이 "무엇이 가능한지"와 "무엇이 허용되는지"를 구분하지 못하기 때문이다.</p>
+    <div class="hbox hbox-amber">
+      <h4>Kaggle 체스 대회 사례</h4>
+      <p>LLM 에이전트가 제안한 수의 <strong>78%가 불법 수(illegal moves)</strong>였다. 모델은 체스 전략을 이해하지만, 규칙을 코드 수준에서 강제하는 메커니즘이 없었기 때문이다.</p>
+    </div>
+  </div>
+
+  <!-- 2. AutoHarness 솔루션 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">2</div>
+      <h2>AutoHarness 솔루션</h2>
+    </div>
+    <p>AutoHarness는 LLM의 행동을 코드 수준에서 검증하고 제어하는 <strong>3가지 유형의 하네스</strong>를 자동으로 합성한다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>하네스 유형</th><th>역할</th><th>동작 방식</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Action-Verifier</strong></td><td>행동 검증</td><td>에이전트의 행동이 규칙을 위반하는지 사후 검증, 위반 시 거부</td></tr>
+          <tr><td><strong>Action-Filter</strong></td><td>행동 필터링</td><td>허용 가능한 행동 목록을 사전에 생성, 불법 행동을 원천 차단</td></tr>
+          <tr><td><strong>Policy</strong></td><td>정책 적용</td><td>규칙 기반 최적 행동을 직접 계산, LLM 판단을 대체</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. 방법론 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">3</div>
+      <h2>방법론</h2>
+    </div>
+    <p>AutoHarness는 <strong>반복적 개선 프로세스</strong>를 통해 하네스를 자동으로 합성한다.</p>
+    <h3>반복적 개선 프로세스</h3>
+    <div class="flow">
+      <span class="flow-step" style="border-color:var(--accent3);">환경 실행</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent3);">오류 수집</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent3);">Critic 분석</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent3);">Refiner 개선</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent3);">Thompson 샘플링</span>
+    </div>
+    <p style="margin-top:12px;">환경에서 하네스를 실행하고, 발생하는 오류를 수집한 뒤, <strong>Critic</strong>이 오류 원인을 분석하고, <strong>Refiner</strong>가 하네스 코드를 개선한다. <strong>Thompson 샘플링</strong>을 사용하여 여러 후보 중 최적의 하네스를 선택한다.</p>
+    <div class="hbox hbox-green">
+      <h4>수렴 특성</h4>
+      <p>평균 <strong>14.5회</strong>의 반복으로 안정적인 하네스에 수렴한다. 초기 반복에서 대부분의 오류가 해결되며, 이후 반복은 엣지 케이스를 처리한다.</p>
+    </div>
+  </div>
+
+  <!-- 4. 실험 결과 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">4</div>
+      <h2>실험 결과</h2>
+    </div>
+    <h3>핵심 성과</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>지표</th><th>하네스 없음</th><th>AutoHarness 적용</th></tr></thead>
+        <tbody>
+          <tr><td>합법 행동 비율</td><td>22%</td><td><strong>100%</strong></td></tr>
+          <tr><td>체스 승률</td><td>31.2%</td><td><strong>56.3%</strong></td></tr>
+          <tr><td>규칙 위반 횟수</td><td>평균 12.4회/게임</td><td><strong>0회/게임</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>비용 효율성</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>접근 방식</th><th>비용</th><th>효과</th></tr></thead>
+        <tbody>
+          <tr><td>모델 미세 조정(Fine-tuning)</td><td><strong>$640+</strong></td><td>부분적 개선, 다른 작업 성능 저하 위험</td></tr>
+          <tr><td>AutoHarness</td><td><strong>$0</strong> (추론 비용만)</td><td>완전한 규칙 준수, 모델 독립적</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 5. 핵심 패러다임 전환 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">5</div>
+      <h2>핵심 패러다임 전환</h2>
+    </div>
+    <p>AutoHarness의 핵심 통찰은 <strong>전략적 추론과 규칙 적용을 분리</strong>하는 것이다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent2);">전략적 추론 — LLM 담당</div>
+        <p>"어떤 행동이 좋은가?"에 대한 판단. 창의적 사고, 패턴 인식, 장기 계획 수립 등 LLM이 잘하는 영역을 맡긴다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent3);">규칙 적용 — 코드(하네스) 담당</div>
+        <p>"이 행동이 허용되는가?"에 대한 검증. 규칙 기반 검증, 상태 추적, 제약 조건 확인 등 결정론적 로직을 코드로 처리한다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 적용 분야 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">6</div>
+      <h2>적용 분야</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent3);">로봇공학</div>
+        <p>물리적 환경에서 로봇의 행동을 안전 규칙으로 제한. 충돌 방지, 작업 범위 제한, 속도 제어 등을 하네스로 강제한다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">소프트웨어 공학</div>
+        <p>코딩 에이전트의 코드 생성 시 스타일 가이드, 보안 정책, API 사용 규칙을 하네스로 검증. 위반 코드를 자동 거부한다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">규제 준수</div>
+        <p>금융, 의료 등 규제 산업에서 AI 에이전트가 관련 법규와 규정을 자동으로 준수하도록 정책 하네스를 적용한다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 의의 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">7</div>
+      <h2>의의</h2>
+    </div>
+    <div class="hbox hbox-green">
+      <h4>AutoHarness가 제시하는 새로운 방향</h4>
+      <ul>
+        <li><strong>모델 개선 대신</strong> 코드 기반 검증 레이어를 자동으로 생성하는 접근법</li>
+        <li>모델에 의존하지 않는 <strong>모델 독립적 신뢰성 향상</strong> — 어떤 LLM과도 결합 가능</li>
+        <li>추론 능력과 규칙 준수를 <strong>구조적으로 분리</strong>하여 각각을 독립적으로 최적화</li>
+        <li>비용 효율적 — 미세 조정 없이 <strong>추론 비용만으로</strong> 규칙 준수 달성</li>
+      </ul>
+    </div>
+    <blockquote>
+      "모델을 더 똑똑하게 만드는 것이 아니라, 모델이 실수하지 못하게 만드는 것이 하네스의 본질이다."
+    </blockquote>
+  </div>
+
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_channel.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">Channel.io — 하네스란?</div></div></a>
+    <a class="nav-btn nav-next" href="article_peterica.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">피터의 개발이야기 — Ralph Loop</div></div></a>
+  </div>
+</div>
+</body>
+</html>

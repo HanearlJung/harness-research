@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harness Engineering - 2026 AI 에이전트 시대의 핵심</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #161922;
+    --surface2: #1c1f2e;
+    --border: #2a2d3e;
+    --text: #e1e4ed;
+    --text-dim: #8b8fa3;
+    --accent: #6c8aff;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #f59e0b;
+    --accent5: #f472b6;
+    --accent6: #38bdf8;
+    --tag-bg: rgba(108,138,255,0.12);
+    --quote-bg: rgba(108,138,255,0.06);
+    --card-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15.5px;
+  }
+
+  /* === HERO === */
+  .hero {
+    position: relative;
+    padding: 80px 24px 60px;
+    text-align: center;
+    background: linear-gradient(135deg, #0f1117 0%, #1a1d2e 50%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 60% 40%, rgba(108,138,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 30% 70%, rgba(167,139,250,0.06) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    position: relative;
+    background: linear-gradient(135deg, #e1e4ed 0%, #6c8aff 50%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--text-dim);
+    font-size: 17px;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .hero-formula {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    position: relative;
+  }
+  .hero-formula .eq-model { color: var(--accent4); }
+  .hero-formula .eq-plus { color: var(--text-dim); }
+  .hero-formula .eq-harness { color: var(--accent3); }
+  .hero-formula .eq-agent { color: var(--accent); }
+
+  /* === NAV === */
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .toc::-webkit-scrollbar { height: 0; }
+  .toc-inner {
+    display: flex;
+    gap: 4px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 0;
+  }
+  .toc a {
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-dim);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .toc a:hover { color: var(--accent); background: var(--tag-bg); }
+
+  /* === LAYOUT === */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .section-header h2 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  /* color variants for section numbers */
+  .sn-1 { background: rgba(108,138,255,0.15); color: var(--accent); }
+  .sn-2 { background: rgba(167,139,250,0.15); color: var(--accent2); }
+  .sn-3 { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .sn-4 { background: rgba(245,158,11,0.15); color: var(--accent4); }
+  .sn-5 { background: rgba(244,114,182,0.15); color: var(--accent5); }
+  .sn-6 { background: rgba(56,189,248,0.15); color: var(--accent6); }
+  .sn-7 { background: rgba(108,138,255,0.15); color: var(--accent); }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 28px 0 12px;
+    color: var(--text);
+  }
+
+  p, li { color: var(--text); }
+  p + p { margin-top: 12px; }
+
+  /* === CARDS === */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(108,138,255,0.3); }
+  .card-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .card p, .card li { font-size: 14px; color: var(--text-dim); line-height: 1.65; }
+  .card ul { padding-left: 18px; margin-top: 6px; }
+  .card li { margin-bottom: 3px; }
+
+  /* 3-col card */
+  .card-grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+  /* === TABLES === */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead { background: var(--surface2); }
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(108,138,255,0.03); }
+
+  /* === QUOTE === */
+  blockquote {
+    margin: 18px 0;
+    padding: 16px 20px;
+    border-left: 3px solid var(--accent2);
+    background: var(--quote-bg);
+    border-radius: 0 10px 10px 0;
+    font-size: 14.5px;
+    color: var(--text);
+    font-style: italic;
+  }
+  blockquote .src {
+    display: block;
+    margin-top: 8px;
+    font-style: normal;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  /* === CODE BLOCK === */
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-dim);
+    overflow-x: auto;
+    margin: 14px 0;
+    white-space: pre;
+  }
+
+  /* === TAGS === */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .tag-blue { background: rgba(108,138,255,0.12); color: var(--accent); }
+  .tag-purple { background: rgba(167,139,250,0.12); color: var(--accent2); }
+  .tag-green { background: rgba(52,211,153,0.12); color: var(--accent3); }
+  .tag-amber { background: rgba(245,158,11,0.12); color: var(--accent4); }
+  .tag-pink { background: rgba(244,114,182,0.12); color: var(--accent5); }
+  .tag-sky { background: rgba(56,189,248,0.12); color: var(--accent6); }
+
+  /* === FLOW DIAGRAM === */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .flow-step {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .flow-arrow { color: var(--text-dim); font-size: 18px; }
+
+  /* === HIGHLIGHT BOX === */
+  .highlight-box {
+    padding: 20px 24px;
+    border-radius: 14px;
+    margin: 18px 0;
+  }
+  .hb-blue { background: rgba(108,138,255,0.07); border: 1px solid rgba(108,138,255,0.2); }
+  .hb-green { background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.2); }
+  .hb-amber { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2); }
+  .hb-pink { background: rgba(244,114,182,0.07); border: 1px solid rgba(244,114,182,0.2); }
+  .highlight-box h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .highlight-box p, .highlight-box li { font-size: 14px; }
+  .highlight-box ul { padding-left: 18px; margin-top: 6px; }
+  .highlight-box li { margin-bottom: 3px; }
+
+  /* === TIMELINE === */
+  .timeline {
+    display: flex;
+    gap: 0;
+    margin: 20px 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--border);
+    transform: translateY(-50%);
+  }
+  .tl-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    padding: 0 8px;
+  }
+  .tl-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .tl-year { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+  .tl-label { font-size: 13px; color: var(--text-dim); }
+
+  /* === COMPARISON COLS === */
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+    margin: 18px 0;
+  }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 40px;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text-dim);
+  }
+
+  /* === SOURCES === */
+  .sources {
+    padding: 40px 0 60px;
+  }
+  .sources h3 { margin-bottom: 16px; }
+  .source-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+  .source-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 0.2s;
+    font-size: 13px;
+  }
+  .source-item:hover { border-color: rgba(108,138,255,0.3); }
+  .source-logo {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+  }
+  .source-item .s-title { color: var(--text); font-weight: 600; }
+  .source-item .s-date { color: var(--text-dim); font-size: 12px; }
+
+  @media (max-width: 700px) {
+    .card-grid, .card-grid-3 { grid-template-columns: 1fr; }
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-divider { padding: 8px 0; }
+    .timeline { flex-direction: column; gap: 16px; }
+    .timeline::before { display: none; }
+    .source-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <div class="hero-badge">2026 AI ENGINEERING</div>
+  <h1>Harness Engineering<br>완전 가이드</h1>
+  <p>8개 주요 기술 아티클을 하나로 통합 &mdash; Anthropic, OpenAI, Google DeepMind, LangChain, Toss, Channel.io의 인사이트</p>
+  <div class="hero-formula">
+    <span class="eq-agent">Agent</span>
+    <span class="eq-plus">=</span>
+    <span class="eq-model">Model</span>
+    <span class="eq-plus">+</span>
+    <span class="eq-harness">Harness</span>
+  </div>
+</header>
+
+<!-- ==================== TOC ==================== -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#what">What</a>
+    <a href="#why">Why Now</a>
+    <a href="#components">5 Components</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#cases">Case Studies</a>
+    <a href="#principles">4 Principles</a>
+    <a href="#future">Future</a>
+    <a href="#articles" style="color:var(--accent);">Articles</a>
+    <a href="knowledge_context_guide.html" style="color:var(--accent3);">KC Guide</a>
+    <a href="knowledge_context_review.html" style="color:var(--accent5);">KC Review</a>
+    <a href="coding_harness_blueprint.html" style="color:var(--accent3);">Blueprint</a>
+    <a href="project_harness_playbook.html" style="color:var(--accent4);">Playbook</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ==================== 1. WHAT ==================== -->
+<section id="what">
+  <div class="section-header">
+    <div class="section-num sn-1">01</div>
+    <h2>하네스(Harness)란 무엇인가</h2>
+  </div>
+
+  <p>하네스(Harness)는 말에 장착하는 마구(馬具)에서 유래한 용어로, <strong>강력한 것을 제어하여 유익하게 활용한다</strong>는 의미를 담고 있다. AI 에이전트 맥락에서 하네스는 <strong>모델(LLM)을 제외한 모든 것</strong> &mdash; 에이전트가 안전하고 예측 가능하게 작동하도록 설계된 제어 구조 전체를 가리킨다.</p>
+
+  <div class="card-grid card-grid-3" style="margin-top:20px;">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">C</span>
+        제어 (Control)
+      </div>
+      <p>에이전트가 허용된 범위 밖의 행동을 하지 않도록 제한. 가드레일, 린터, 아키텍처 규칙으로 구현.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">M</span>
+        감시 (Monitoring)
+      </div>
+      <p>동작 상태와 출력 결과를 실시간으로 추적/기록. 로그, 메트릭, 추적(tracing) 시스템.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">F</span>
+        개선 (Feedback)
+      </div>
+      <p>오류를 감지하고 다음 동작에 반영하는 피드백 루프. 지속적 개선의 순환 구조.</p>
+    </div>
+  </div>
+
+  <blockquote>
+    "하네스는 AI의 속도를 늦추는 브레이크가 아니라, 복잡한 경로에서도 사고 없이 완주할 수 있게 돕는 정밀한 핸들이자 안전벨트"
+    <span class="src">&mdash; Channel.io</span>
+  </blockquote>
+</section>
+
+<!-- ==================== 2. WHY NOW ==================== -->
+<section id="why">
+  <div class="section-header">
+    <div class="section-num sn-2">02</div>
+    <h2>왜 지금 하네스 엔지니어링인가</h2>
+  </div>
+
+  <h3>모델만으로는 부족한 이유</h3>
+  <p>원시 LLM은 텍스트를 입력받아 출력하는 함수에 불과하다. 세션 간 상태 유지, 코드 실행, 실시간 정보 접근, 환경 구성이 불가능하다. Anthropic이 Opus 4.5에 "claude.ai 클론을 만들어"라는 고수준 지시를 내렸을 때, 반복적으로 실패했다. 이것은 모델의 문제가 아니라 <strong>"기억 없이 출근하는 교대 근무 엔지니어"</strong>의 문제였다.</p>
+
+  <div class="card-grid" style="margin-top:18px;">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4);">LangChain Terminal Bench 2.0</div>
+      <p><strong>모델 변경 없이 하네스만 개선</strong>하여 30위권에서 5위권으로 상승. 52.8점 &rarr; 66.5점 (13.7포인트 향상).</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent5);">Google DeepMind AutoHarness</div>
+      <p>Kaggle 체스 대회에서 Gemini-2.5-Flash 손실의 <strong>78%가 불법 수</strong>. 하네스 적용 후 145개 게임에서 <strong>100% 합법 행동</strong> 달성.</p>
+    </div>
+  </div>
+
+  <h3>2025년 &rarr; 2026년 전환점</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>시기</th><th>접근 방식</th><th>핵심 과제</th></tr></thead>
+      <tbody>
+        <tr><td><strong>2025</strong></td><td>"일단 만들어보고 운용하면서 고친다"</td><td>에이전트 기술 도입, 가능성 검증</td></tr>
+        <tr><td><strong>2026</strong></td><td>"안전하고 안정적으로 운용하는 구조 설계"</td><td>품질 편차, 보안 사고, 섀도우 AI 대응</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="highlight-box hb-pink">
+    <h4>섀도우 AI의 위험</h4>
+    <p>조직의 공식 관리 체계 밖에서 직원이 무단으로 AI를 사용하는 현상. 데이터 유출, 품질 불균형, 책임 소재 불명확의 원인이 된다.</p>
+  </div>
+</section>
+
+<!-- ==================== 3. COMPONENTS ==================== -->
+<section id="components">
+  <div class="section-header">
+    <div class="section-num sn-3">03</div>
+    <h2>하네스의 5대 핵심 구성 요소</h2>
+  </div>
+
+  <!-- 3-1 -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title">
+      <span class="icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">1</span>
+      파일시스템과 지속적 저장소
+    </div>
+    <ul>
+      <li>작업 공간 제공, 중간 결과물 저장, <strong>세션을 넘어 상태 유지</strong></li>
+      <li>Git 통합으로 버전 관리 및 실수 회복</li>
+      <li>가상 파일시스템 도구: <code>ls</code>, <code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>glob</code>, <code>grep</code>, <code>execute</code></li>
+    </ul>
+    <p style="margin-top:8px;"><span class="tag tag-blue">Anthropic</span> <code>claude-progress.txt</code>로 각 세션이 작업을 기록, 다음 세션이 상태 파악</p>
+  </div>
+
+  <!-- 3-2 -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title">
+      <span class="icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">2</span>
+      코드 실행과 샌드박스
+    </div>
+    <ul>
+      <li>도구 호출(tool call)을 통한 에이전트의 행동 실행</li>
+      <li><strong>격리된 환경</strong>에서 안전한 코드 실행 &mdash; 호스트 시스템 보호</li>
+      <li>동적으로 샌드박스 생성/폐기, stdout/stderr/exit code 반환</li>
+    </ul>
+  </div>
+
+  <!-- 3-3 -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title">
+      <span class="icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">3</span>
+      컨텍스트 관리와 컨텍스트 부패 방지
+    </div>
+    <p style="margin-bottom:10px;"><strong>컨텍스트 부패(Context Rot)</strong> &mdash; 컨텍스트 윈도우가 채워질수록 에이전트 성능이 저하되는 현상.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>대응 전략</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><strong>컴팩션</strong></td><td>기존 내용을 요약하고 정리</td></tr>
+          <tr><td><strong>도구 호출 오프로딩</strong></td><td>대용량 출력을 파일로 외부 저장</td></tr>
+          <tr><td><strong>스킬(Skills)</strong></td><td>필요시에만 관련 지침 로드 (점진적 노출)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><span class="tag tag-green">HumanLayer</span> 전체 테스트 결과(4,000줄) 대신 <strong>실패만 전달</strong>하니 컨텍스트 효율이 극적으로 개선됨</p>
+  </div>
+
+  <!-- 3-4 -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title">
+      <span class="icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">4</span>
+      서브 에이전트와 컨텍스트 격리
+    </div>
+    <ul>
+      <li>핵심 가치는 역할 분담이 아닌 <strong>노이즈 흡수</strong></li>
+      <li>중간 과정의 복잡성을 제거하고 최종 결과만 전달 &rarr; <strong>컨텍스트 방화벽</strong></li>
+      <li>비용 효율: 상위 세션은 고급 모델(Opus), 서브 에이전트는 저비용 모델(Sonnet/Haiku)</li>
+      <li>병렬 실행으로 토큰 효율성 확보</li>
+    </ul>
+  </div>
+
+  <!-- 3-5 -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">5</span>
+      훅(Hooks)과 백프레셔(Backpressure)
+    </div>
+    <ul>
+      <li><strong>훅:</strong> 생명주기 특정 시점에 자동 실행 &mdash; 타입체크, 포매터, 린터</li>
+      <li><strong>백프레셔:</strong> 에이전트의 자기 검증 메커니즘 &mdash; 테스트, 커버리지, 브라우저 자동화</li>
+      <li><strong>Human-in-the-Loop:</strong> 위험 작업에 대한 인간 승인 게이트 (<code>interrupt_on</code>)</li>
+    </ul>
+    <p style="margin-top:8px;"><span class="tag tag-purple">Anthropic</span> Puppeteer MCP로 브라우저 자동화 테스트 &rarr; 코드만으로 발견 불가능한 버그를 에이전트가 직접 수정</p>
+  </div>
+</section>
+
+<!-- ==================== 4. ARCHITECTURE ==================== -->
+<section id="architecture">
+  <div class="section-header">
+    <div class="section-num sn-4">04</div>
+    <h2>아키텍처 패턴</h2>
+  </div>
+
+  <!-- 4-1 Generator-Evaluator -->
+  <h3>패턴 A: Generator-Evaluator 분리 <span class="tag tag-blue">Anthropic</span></h3>
+  <p>GAN에서 영감을 받아 생성과 평가를 분리. 에이전트는 자신의 작업을 평가하면 품질이 평범해도 자신감 있게 칭찬하는 경향이 있기 때문.</p>
+
+  <div class="flow">
+    <div class="flow-step" style="border-color:var(--accent);">Planner<br><small style="color:var(--text-dim);">프롬프트 &rarr; 사양</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent3);">Generator<br><small style="color:var(--text-dim);">기능 구현</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent5);">Evaluator<br><small style="color:var(--text-dim);">Playwright 테스트</small></div>
+    <span class="flow-arrow">&circlearrowleft;</span>
+  </div>
+
+  <p>구현 전 Generator와 Evaluator가 <strong>스프린트 계약(성공 기준)</strong>을 협상. 사양의 빈틈을 메우되 기술적 결정을 과도하게 제약하지 않는 균형.</p>
+
+  <div class="highlight-box hb-blue" style="margin-top:16px;">
+    <h4>3가지 실패 모드</h4>
+    <ul>
+      <li><strong>컨텍스트 상실:</strong> 긴 작업에서 일관성 소실 &rarr; 컨텍스트 리셋으로 해결</li>
+      <li><strong>컨텍스트 불안:</strong> 한계 인식 시 조기 종료 시도 (Sonnet 4.5에서 발생, Opus 4.5에서는 미발생)</li>
+      <li><strong>자기 평가 편향:</strong> 자신의 출력 과대평가 &rarr; 외부 평가자가 훨씬 효과적</li>
+    </ul>
+  </div>
+
+  <!-- 4-2 AutoHarness -->
+  <h3 style="margin-top:32px;">패턴 B: 전략-규칙 분리 <span class="tag tag-green">Google DeepMind</span></h3>
+  <p>AutoHarness는 LLM의 코드 생성 능력을 활용해 <strong>행동 검증 로직을 자동 합성</strong>. 전략적 추론(LLM)과 규칙 적용(생성 코드)을 분리하는 패러다임.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>하네스 유형</th><th>역할</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Action-Verifier</strong></td><td>검증</td><td><code>is_legal_action()</code>으로 행동 적법성 확인</td></tr>
+        <tr><td><strong>Action-Filter</strong></td><td>필터링</td><td>여러 행동 중 합법적 옵션만 선택</td></tr>
+        <tr><td><strong>Policy</strong></td><td>정책 대체</td><td>전체 정책을 코드로 인코딩, 추론 시 LLM 호출 제거</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Gemini-2.5-Flash + Harness가 Gemini-2.5-Pro를 56.3% 승률로 이기면서, 추론 비용은 거의 $0 (대조군 ~$640).</p>
+
+  <!-- 4-3 Layered Architecture for Orgs -->
+  <h3 style="margin-top:32px;">패턴 C: 엄격한 레이어 모델 <span class="tag tag-amber">OpenAI</span></h3>
+  <p>각 비즈니스 도메인 내에서 코드는 고정된 레이어를 통해서만 전달되며, 교차 관심사는 단일 인터페이스(Providers)를 통해 유입.</p>
+
+  <div class="code-block">Types &rarr; Config &rarr; Repo &rarr; Service &rarr; Runtime &rarr; UI
+
+교차 관심사: Auth, Connectors, Telemetry, Feature Flags
+  &rarr; 모두 Providers 인터페이스를 통해 유입
+  &rarr; 그 외 모든 의존성은 기계적으로 차단</div>
+
+  <p>맞춤형 린터와 구조적 테스트로 강제 적용. <strong>린트 오류 메시지에 수정 지침을 삽입</strong>하여 에이전트 컨텍스트에 직접 주입.</p>
+
+  <!-- 4-4 AGENTS.md -->
+  <h3 style="margin-top:32px;">패턴 D: 지식 구조 설계</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4);">AGENTS.md를 목차로</div>
+      <p><span class="tag tag-amber">OpenAI</span> 하나의 큰 AGENTS.md는 실패한다. 약 100라인의 맵만 두고, 실제 지식은 구조화된 <code>docs/</code> 디렉터리에 분산 저장.</p>
+      <ul>
+        <li>컨텍스트는 희소 자원</li>
+        <li>지침 과잉 &rarr; 아무것도 중요하지 않음</li>
+        <li>거대 매뉴얼은 낡은 규칙의 무덤</li>
+        <li>Doc-gardening 에이전트가 주기적으로 문서 정리 PR 생성</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent);">3계층 지식 구조</div>
+      <p><span class="tag tag-blue">Toss</span> 지식을 범위별로 분리하여 계층화.</p>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <tbody>
+            <tr><td><strong>Global</strong></td><td>전사 공통 규정 (보안, 코딩 표준)</td></tr>
+            <tr><td><strong>Domain</strong></td><td>팀/비즈니스별 (결제 규칙, API 원칙)</td></tr>
+            <tr><td><strong>Local</strong></td><td>레포별 특화 (CLAUDE.md, 컨벤션)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-5 Executable SSOT -->
+  <h3 style="margin-top:32px;">패턴 E: Executable SSOT <span class="tag tag-blue">Toss</span></h3>
+  <p>문서는 작성되는 순간부터 낡지만, 플러그인 형태로 정의된 지식은 <strong>사람이 읽으면 업무 가이드라인, LLM이 읽으면 정확한 지시사항</strong>으로 이중 역할을 수행한다. 문서와 실행 가능한 지침이 하나로 통합.</p>
+</section>
+
+<!-- ==================== 5. CASE STUDIES ==================== -->
+<section id="cases">
+  <div class="section-header">
+    <div class="section-num sn-5">05</div>
+    <h2>실전 사례 연구</h2>
+  </div>
+
+  <!-- OpenAI -->
+  <h3><span class="tag tag-amber">OpenAI</span> Codex로 100만 줄 제로 코딩</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>항목</th><th>수치</th></tr></thead>
+      <tbody>
+        <tr><td>코드 규모</td><td>~100만 라인</td></tr>
+        <tr><td>기간</td><td>5개월</td></tr>
+        <tr><td>팀 규모</td><td>3명 &rarr; 7명</td></tr>
+        <tr><td>PR 수</td><td>~1,500개 (1인당 일일 3.5개)</td></tr>
+        <tr><td>수동 코드</td><td><strong>0 라인</strong></td></tr>
+        <tr><td>시간 절감</td><td>수작업 대비 ~1/10</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>엔지니어는 코드 대신 <strong>환경 설계, 의도 명시, 피드백 루프 구축</strong>에 집중. 에이전트가 한 번의 프롬프트로 버그 재현 &rarr; 동영상 녹화 &rarr; 수정 &rarr; 검증 &rarr; PR &rarr; 리뷰 응답 &rarr; 병합까지 자율 수행.</p>
+
+  <div class="highlight-box hb-amber">
+    <h4>에이전트 가독성 최적화</h4>
+    <ul>
+      <li>Git worktree별 앱 부팅 &rarr; 변경사항마다 독립 인스턴스</li>
+      <li>Chrome DevTools Protocol 연결 &rarr; DOM 스냅샷, 스크린샷, UI 추론</li>
+      <li>로컬 관측 가능성 스택 &rarr; LogQL/PromQL로 쿼리, 작업 후 삭제</li>
+      <li>리포지터리 내 접근 불가한 것 = 사실상 존재하지 않는 것</li>
+    </ul>
+  </div>
+
+  <!-- Anthropic -->
+  <h3 style="margin-top:28px;"><span class="tag tag-purple">Anthropic</span> Generator-Evaluator 하네스 성능</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>프로젝트</th><th>방식</th><th>시간</th><th>비용</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2">레트로 게임 메이커</td><td>단독 에이전트</td><td>20분</td><td>$9</td><td>게임 메커닉 고장</td></tr>
+        <tr><td>풀 하네스</td><td>6시간</td><td>$200</td><td>완전한 스프라이트 에디터 + 레벨 에디터 + AI 통합</td></tr>
+        <tr><td>DAW (Opus 4.6)</td><td>단순화된 하네스</td><td>3시간 50분</td><td>$124.70</td><td>어레인지 뷰, 믹서, 트랜스포트, AI 작곡</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>모델 향상(Opus 4.6)으로 스프린트 분해를 완전히 제거하고 평가를 단일 패스로 단순화. <strong>하네스의 각 컴포넌트는 모델이 단독으로 할 수 없는 것에 대한 가정을 인코딩</strong>하므로, 모델이 발전하면 불필요한 부분을 제거해야 한다.</p>
+
+  <!-- Channel.io -->
+  <h3 style="margin-top:28px;"><span class="tag tag-pink">Channel.io</span> 고객 상담 AI 'ALF'</h3>
+  <p>배송 조회, 예약 취소 등 실제 업무를 수행하되, 고객사가 <strong>사전에 정의한 범위 안에서만</strong> 실행되도록 가드레일을 적용. 에이전트가 임의 동작하지 않고 정해진 절차 안에서 움직이는 프로덕션 하네스의 사례.</p>
+
+  <!-- Toss -->
+  <h3 style="margin-top:28px;"><span class="tag tag-blue">Toss</span> 조직 생산성 저점 높이기</h3>
+  <p>같은 LLM을 써도 <strong>10분 vs 1시간</strong>의 차이가 발생하는 현실. 이를 Marketplace 플러그인으로 해결:</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent3);">규율 준수</div>
+      <p>main 브랜치 직접 커밋 시도 &rarr; 플러그인이 감지 &rarr; 자동으로 feature/ 브랜치 생성 제안</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent6);">워크플로우 전파</div>
+      <p><code>/new-feature</code> 한 번으로 Jira 이슈 + 브랜치 + 구현 계획 자동화 &rarr; 최고 성과자의 노하우를 팀 전체가 공유</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. PRINCIPLES ==================== -->
+<section id="principles">
+  <div class="section-header">
+    <div class="section-num sn-6">06</div>
+    <h2>하네스 엔지니어링 4대 실전 원칙</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title" style="color:var(--accent);">1. 실패에서 시작하라</div>
+      <p>에이전트가 실수할 때마다 그 실수가 다시 발생하지 않도록 엔지니어링. Ghostty의 AGENTS.md에는 과거 실수 방지 규칙이 누적된다.</p>
+      <blockquote style="margin-top:10px;font-size:13px;padding:10px 14px;">
+        "Every component encodes assumptions about what models can't do alone."
+        <span class="src">&mdash; Anthropic</span>
+      </blockquote>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent2);">2. 적게 넣어라</div>
+      <p>ETH Zurich 연구: 138개 설정 파일 테스트 결과, LLM 생성 파일은 성능 저하 + 비용 20%+ 증가. 코드베이스 개요나 디렉터리 목록은 무의미.</p>
+      <p style="margin-top:6px;"><strong>보편적으로 적용되는 최소한의 지침만 포함</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent3);">3. 도구를 과하게 연결하지 마라</div>
+      <p>MCP 서버 과다 연결은 시스템 프롬프트 비대화를 유발. 이미 훈련 데이터에 포함된 도구(GitHub, Docker)는 MCP 대신 CLI 사용이 더 효율적.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--accent4);">4. 점진적 작업을 강제하라</div>
+      <p>한 번에 하나의 기능만 작업. 완료 후 Git 커밋 + 진행 노트. 다음 세션은 깨끗한 상태에서 시작.</p>
+      <p style="margin-top:6px;"><span class="tag tag-amber">OpenAI</span> 기술 부채는 고금리 대출 &mdash; 조금씩 꾸준히 갚아라</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px;">가드레일 구성</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단계</th><th>제어 내용</th><th>관련 기술</th></tr></thead>
+      <tbody>
+        <tr><td><strong>입력</strong></td><td>프롬프트 인젝션, 기밀 정보 혼입 감지/차단</td><td>Meta Llama Guard</td></tr>
+        <tr><td><strong>출력</strong></td><td>유해 콘텐츠, 할루시네이션 자동 필터링</td><td>NVIDIA NeMo Guardrails</td></tr>
+        <tr><td><strong>데이터</strong></td><td>개인정보 익명화, 접근 권한 제어, 컴플라이언스 검증</td><td>Microsoft Purview</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:28px;">Ralph Loop vs Agent Harness</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>Ralph Loop</th><th>Agent Harness</th></tr></thead>
+      <tbody>
+        <tr><td><strong>철학</strong></td><td>순진한 끈기 (naive persistence)</td><td>통제 가능한 시스템</td></tr>
+        <tr><td><strong>상태</strong></td><td>Stateless</td><td>Stateful</td></tr>
+        <tr><td><strong>구현</strong></td><td>Bash while loop</td><td>Agent Framework + Tools + Memory + Guardrails</td></tr>
+        <tr><td><strong>적합</strong></td><td>개인 실험</td><td>장기 자동화, 프로덕션</td></tr>
+        <tr><td><strong>리스크</strong></td><td>무한 루프, 잘못된 방향 반복</td><td>설계 복잡도 높음</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== 7. FUTURE ==================== -->
+<section id="future">
+  <div class="section-header">
+    <div class="section-num sn-7">07</div>
+    <h2>미래 전망과 엔지니어 역할의 재정의</h2>
+  </div>
+
+  <h3>경쟁 영역의 진화</h3>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--text-dim);"></div>
+      <div class="tl-year">2024</div>
+      <div class="tl-label">모델 경쟁</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent2);"></div>
+      <div class="tl-year">2025</div>
+      <div class="tl-label">Agent 등장</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent);box-shadow:0 0 12px var(--accent);"></div>
+      <div class="tl-year" style="color:var(--accent);">2026</div>
+      <div class="tl-label" style="color:var(--text);font-weight:700;">Agent Harness 경쟁</div>
+    </div>
+  </div>
+
+  <h3>모델-하네스 공진화의 역설</h3>
+  <div class="highlight-box hb-blue">
+    <ul>
+      <li>Claude는 Claude Code 하네스에서, Codex는 Codex 하네스에서 후훈련 &rarr; 모델이 특정 하네스에 <strong>과적합</strong></li>
+      <li>Terminal Bench 2.0: Opus 4.6이 자신의 하네스(Claude Code)에서 <strong>33위</strong>, 다른 하네스에서는 <strong>5위권</strong></li>
+      <li>하네스 커스터마이징으로 의미 있는 성능 향상이 가능</li>
+      <li>유용한 하네스 조합의 공간은 모델 발전에 따라 축소되는 것이 아니라 <strong>확장</strong>된다</li>
+    </ul>
+  </div>
+
+  <h3>Data Flywheel <span class="tag tag-blue">Toss</span></h3>
+  <div class="flow">
+    <div class="flow-step">플러그인 사용</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">고품질 데이터셋</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">sLLM 파인튜닝</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">더 나은 플러그인</div>
+    <span class="flow-arrow">&circlearrowleft;</span>
+  </div>
+
+  <h3>엔지니어 역할의 근본적 전환</h3>
+
+  <blockquote>
+    "코드를 작성하는 것" &rarr; "AI가 코드를 올바르게 작성할 수 있는 환경을 설계하는 것"
+    <span class="src">&mdash; Chad Fowler, "엄밀함의 재배치(Relocating Rigor)"</span>
+  </blockquote>
+
+  <p style="margin-top:14px;">코드 작성의 엄밀함이 시스템 설계의 엄밀함으로 이동한다. 미래의 엔지니어 핵심 역할 세 가지:</p>
+  <div class="card-grid card-grid-3" style="margin-top:14px;">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:24px;margin-bottom:8px;">&#x1f3d7;&#xfe0f;</div>
+      <div class="card-title" style="justify-content:center;">환경 설계</div>
+      <p>에이전트가 올바르게 작업할 수 있는 구조, 도구, 추상화 구축</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:24px;margin-bottom:8px;">&#x1f504;</div>
+      <div class="card-title" style="justify-content:center;">피드백 루프</div>
+      <p>자동 검증, 품질 게이트, 지속적 개선 사이클 구축</p>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:24px;margin-bottom:8px;">&#x1f3af;</div>
+      <div class="card-title" style="justify-content:center;">제어 시스템</div>
+      <p>가드레일, 아키텍처 규칙, 거버넌스를 코드로 인코딩</p>
+    </div>
+  </div>
+
+  <div class="highlight-box hb-green" style="margin-top:24px;">
+    <h4>코딩 에이전트가 기대 이하라면? 점검할 4가지</h4>
+    <ol style="padding-left:20px;margin-top:8px;">
+      <li>CLAUDE.md / AGENTS.md 파일 검토</li>
+      <li>연결된 도구(MCP)의 적절성 확인</li>
+      <li>피드백 루프(훅, 테스트, 백프레셔) 존재 확인</li>
+      <li>컨텍스트 효율성 검토 (불필요한 정보 주입 여부)</li>
+    </ol>
+    <blockquote style="margin-top:12px;border-left-color:var(--accent3);font-size:13.5px;">
+      "모델은 아마 괜찮다. 하네스의 문제일 뿐이다."
+      <span class="src">&mdash; HumanLayer</span>
+    </blockquote>
+  </div>
+</section>
+
+</div>
+
+<!-- ==================== ARTICLES ==================== -->
+<div class="container sources" id="articles">
+  <h3 style="margin-bottom:8px;">개별 아티클 상세 보기</h3>
+  <p style="color:var(--text-dim);font-size:14px;margin-bottom:18px;">각 소스의 전체 내용을 구조화한 상세 페이지입니다. 세션 중 참고 자료로 활용하세요.</p>
+  <div class="source-grid">
+    <a class="source-item" href="article_anthropic.html">
+      <div class="source-logo" style="background:rgba(167,139,250,0.15);color:var(--accent2);">A</div>
+      <div><div class="s-title">Anthropic &mdash; Generator-Evaluator 하네스 설계</div><div class="s-date">2026.03.24 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_openai.html">
+      <div class="source-logo" style="background:rgba(52,211,153,0.15);color:var(--accent3);">O</div>
+      <div><div class="s-title">OpenAI &mdash; Codex로 100만 줄 제로 코딩</div><div class="s-date">2026.02.11 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_langchain.html">
+      <div class="source-logo" style="background:rgba(245,158,11,0.15);color:var(--accent4);">L</div>
+      <div><div class="s-title">LangChain &mdash; Deep Agents 하네스 6대 기능</div><div class="s-date">Docs &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_toss.html">
+      <div class="source-logo" style="background:rgba(108,138,255,0.15);color:var(--accent);">T</div>
+      <div><div class="s-title">Toss &mdash; 조직 생산성 저점 높이기</div><div class="s-date">2026.02.26 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_wikidocs.html">
+      <div class="source-logo" style="background:rgba(244,114,182,0.15);color:var(--accent5);">W</div>
+      <div><div class="s-title">위키독스 &mdash; 경쟁력은 모델이 아니라 마구에서</div><div class="s-date">2026.03.20 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_channel.html">
+      <div class="source-logo" style="background:rgba(56,189,248,0.15);color:var(--accent6);">C</div>
+      <div><div class="s-title">Channel.io &mdash; 하네스 엔지니어링이란?</div><div class="s-date">2026.03.16 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_alphaxiv.html">
+      <div class="source-logo" style="background:rgba(52,211,153,0.15);color:var(--accent3);">G</div>
+      <div><div class="s-title">Google DeepMind &mdash; AutoHarness 논문</div><div class="s-date">2026.02.10 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="article_peterica.html">
+      <div class="source-logo" style="background:rgba(167,139,250,0.15);color:var(--accent2);">P</div>
+      <div><div class="s-title">피터 &mdash; Ralph Loop vs Agent Harness</div><div class="s-date">2026.03.11 &middot; 상세 보기 &rarr;</div></div>
+    </a>
+  </div>
+
+  <h3 style="margin-top:28px;margin-bottom:12px;">실전 적용</h3>
+  <div class="source-grid">
+    <a class="source-item" href="knowledge_context_guide.html" style="border-color:rgba(52,211,153,0.3);">
+      <div class="source-logo" style="background:rgba(52,211,153,0.15);color:var(--accent3);">KC</div>
+      <div><div class="s-title">Knowledge Context 완전 사용 가이드</div><div class="s-date">Oneline AI 내부 &middot; 환경셋업 ~ Action Plan &rarr;</div></div>
+    </a>
+    <a class="source-item" href="knowledge_context_review.html" style="border-color:rgba(244,114,182,0.3);">
+      <div class="source-logo" style="background:rgba(244,114,182,0.15);color:var(--accent5);">QA</div>
+      <div><div class="s-title">KC 문제점 &amp; 개선점 리뷰</div><div class="s-date">전수 감사 &middot; 결함 4건 + 개선 9건 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="coding_harness_blueprint.html" style="border-color:rgba(52,211,153,0.3);">
+      <div class="source-logo" style="background:rgba(52,211,153,0.15);color:var(--accent3);">BP</div>
+      <div><div class="s-title">코딩 하네스 구축 블루프린트</div><div class="s-date">KC &times; 코딩 하네스 &middot; 실행 로드맵 &rarr;</div></div>
+    </a>
+    <a class="source-item" href="project_harness_playbook.html" style="border-color:rgba(245,158,11,0.3);">
+      <div class="source-logo" style="background:rgba(245,158,11,0.15);color:var(--accent4);">PB</div>
+      <div><div class="s-title">프로젝트별 하네스 플레이북</div><div class="s-date">절세 AI PB + 사용량 대시보드 &middot; 구체적 적용 &rarr;</div></div>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>

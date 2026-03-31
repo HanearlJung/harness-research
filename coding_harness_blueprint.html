@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>코딩 하네스 구축 블루프린트 — Oneline AI</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .blueprint-flow { display:flex; gap:0; margin:20px 0; position:relative; flex-wrap:wrap; }
+  .bf-node { flex:1; min-width:160px; padding:16px; background:var(--surface); border:1px solid var(--border); text-align:center; position:relative; }
+  .bf-node:first-child { border-radius:12px 0 0 12px; }
+  .bf-node:last-child { border-radius:0 12px 12px 0; }
+  .bf-node h4 { font-size:13px; font-weight:700; margin-bottom:4px; }
+  .bf-node p { font-size:11.5px; color:var(--text-dim); }
+  .bf-arrow { position:absolute; right:-8px; top:50%; transform:translateY(-50%); z-index:2; color:var(--accent); font-size:16px; }
+  .layer-diagram { display:grid; grid-template-columns:1fr; gap:0; margin:16px 0; }
+  .layer { padding:16px 20px; border:1px solid var(--border); display:flex; align-items:center; gap:14px; }
+  .layer:first-child { border-radius:12px 12px 0 0; }
+  .layer:last-child { border-radius:0 0 12px 12px; }
+  .layer-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .layer-body h4 { font-size:14px; font-weight:700; margin-bottom:2px; }
+  .layer-body p { font-size:12.5px; color:var(--text-dim); }
+  .file-tree { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 22px; font-family:'SF Mono','Fira Code',monospace; font-size:12.5px; line-height:1.8; color:var(--text-dim); overflow-x:auto; margin:14px 0; white-space:pre; }
+  .file-tree .new { color:var(--accent3); font-weight:700; }
+  .file-tree .exist { color:var(--text-dim); }
+  .file-tree .link { color:var(--accent); font-weight:700; }
+  .phase-block { padding:24px; border-radius:14px; margin:18px 0; border:1px solid var(--border); }
+  .phase-head { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .phase-badge { padding:6px 14px; border-radius:8px; font-weight:800; font-size:13px; }
+  .phase-head h3 { font-size:18px; font-weight:800; margin:0; }
+  .phase-meta { margin-left:auto; font-size:12px; color:var(--text-dim); }
+  .task-list { list-style:none; padding:0; margin:10px 0; }
+  .task-list li { padding:10px 0 10px 32px; border-bottom:1px solid var(--border); font-size:14px; position:relative; }
+  .task-list li:last-child { border-bottom:none; }
+  .task-list li::before { content:''; position:absolute; left:0; top:13px; width:18px; height:18px; border:2px solid var(--border); border-radius:5px; }
+  .task-list li code { font-size:11.5px; }
+  .conn-line { display:flex; align-items:center; justify-content:center; padding:8px 0; color:var(--text-dim); font-size:20px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">&larr; 통합 가이드</a>
+    <span class="topbar-title">코딩 하네스 구축 블루프린트</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="article-hero" style="background:linear-gradient(135deg,#0f1117 0%,#151d2e 50%,#0f1117 100%);">
+  <div class="ah-company tag tag-green" style="font-size:13px;">Blueprint</div>
+  <h1 class="ah-title" style="background:linear-gradient(135deg,#e1e4ed 0%,#34d399 60%,#6c8aff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Knowledge Context &times;<br>코딩 하네스 구축</h1>
+  <div class="ah-meta">
+    기존 지식저장소를 활용하여 우리 팀만의 코딩 에이전트 하네스를 만드는 구체적 실행 계획
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ========== 1. BIG PICTURE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">01</div>
+    <h2>큰 그림: 지식 하네스 + 코딩 하네스</h2>
+  </div>
+
+  <p>현재 <strong>knowledge-context</strong>는 지식 관리용 하네스입니다. 여기에 코딩 하네스를 연결하면, <strong>비즈니스 컨텍스트 → 코드 생성 → 검증 → 지식 피드백</strong>의 완전한 루프가 만들어집니다.</p>
+
+  <div class="layer-diagram">
+    <div class="layer" style="background:rgba(108,138,255,0.05);">
+      <div class="layer-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">KC</div>
+      <div class="layer-body">
+        <h4>Knowledge Context <span class="tag tag-blue">이미 존재</span></h4>
+        <p>비즈니스 전략, 고객 요구사항, 회의록, ADR, 기술문서 &mdash; 에이전트가 "왜" 이 코드를 작성하는지 아는 컨텍스트</p>
+      </div>
+    </div>
+    <div class="conn-line">&darr; 컨텍스트 주입</div>
+    <div class="layer" style="background:rgba(52,211,153,0.05);">
+      <div class="layer-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">CH</div>
+      <div class="layer-body">
+        <h4>Coding Harness <span class="tag tag-green">구축 대상</span></h4>
+        <p>CLAUDE.md, 훅, 스킬, 서브에이전트, 테스트 인프라 &mdash; 에이전트가 "어떻게" 코드를 올바르게 작성하는지 제어하는 시스템</p>
+      </div>
+    </div>
+    <div class="conn-line">&darr; 코드 생성 &amp; 검증</div>
+    <div class="layer" style="background:rgba(245,158,11,0.05);">
+      <div class="layer-icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">PR</div>
+      <div class="layer-body">
+        <h4>Code Repository (각 프로젝트)</h4>
+        <p>ola-b2b-onprem-ibks, onelineai-claw 등 &mdash; 실제 프로덕션 코드가 있는 레포</p>
+      </div>
+    </div>
+    <div class="conn-line">&uarr; 피드백 (ADR, 기술문서, 회고)</div>
+  </div>
+
+  <blockquote>
+    핵심 아이디어: knowledge-context가 에이전트에게 <strong>"무엇을 왜 만드는지"</strong>를 알려주고, 코딩 하네스가 <strong>"어떻게 올바르게 만드는지"</strong>를 제어한다. 이 두 레이어가 합쳐져야 완전한 하네스다.
+  </blockquote>
+</div>
+
+<!-- ========== 2. WHAT TO BUILD ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">02</div>
+    <h2>코딩 하네스의 7가지 구성 요소</h2>
+  </div>
+
+  <p>코딩 하네스를 구성하는 7가지 요소입니다. 각각이 무엇이고, knowledge-context와 어떻게 연결되는지 설명합니다.</p>
+
+  <!-- 2-1 -->
+  <h3>1. CLAUDE.md &mdash; 프로젝트별 에이전트 지침서</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">무엇을 넣는가</div>
+      <ul>
+        <li>프로젝트 기술 스택과 아키텍처 개요 (간결하게)</li>
+        <li>코딩 컨벤션과 필수 패턴</li>
+        <li>자주 발생하는 실수와 안티패턴</li>
+        <li>테스트/빌드/배포 명령어</li>
+        <li>KC 참조 링크 (관련 ADR, 기술문서 경로)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent5);">무엇을 넣지 않는가</div>
+      <ul>
+        <li>코드베이스 전체 개요나 디렉터리 트리 (에이전트가 스스로 탐색)</li>
+        <li>LLM이 자동 생성한 지침 (성능 저하 + 비용 20% 증가)</li>
+        <li>조건부 규칙 과다 (60줄 이내 권장)</li>
+        <li>외부 라이브러리 전체 문서 (MCP로 필요시 접근)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="hbox hbox-green">
+    <h4>KC 연계 포인트</h4>
+    <p>CLAUDE.md에서 KC의 기술문서를 직접 참조합니다:<br>
+    <code>"아키텍처 결정은 knowledge-context/context/decisions/ 의 ADR을 따른다"</code><br>
+    <code>"API 설계 원칙은 knowledge-context/context/tech/conventions/ 를 참조한다"</code></p>
+  </div>
+
+  <!-- 2-2 -->
+  <h3>2. Hooks &mdash; 자동 품질 게이트</h3>
+  <p>에이전트 생명주기의 특정 시점에 자동 실행되는 스크립트입니다.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Hook 시점</th><th>실행 내용</th><th>성공 시</th><th>실패 시</th></tr></thead>
+      <tbody>
+        <tr><td><strong>PostEdit</strong></td><td>TypeScript 타입 체크 + ESLint</td><td>무음 (Silent)</td><td>에러를 에이전트 컨텍스트에 주입 → 자동 수정</td></tr>
+        <tr><td><strong>PreCommit</strong></td><td>유닛 테스트 + 빌드 검증</td><td>무음</td><td>커밋 차단 + 에러 표시</td></tr>
+        <tr><td><strong>PostSession</strong></td><td>진행 노트 작성 + git commit</td><td>다음 세션 연속성 보장</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="hbox hbox-blue">
+    <h4>핵심 원칙: 성공은 무음, 실패만 표면화</h4>
+    <p>전체 테스트 결과(수천 줄)를 컨텍스트에 넣으면 성능이 급락합니다. <strong>실패한 것만</strong> 에이전트에게 알려주세요.</p>
+  </div>
+
+  <!-- 2-3 -->
+  <h3>3. Agent Skills &mdash; 도메인 특화 능력</h3>
+  <p>KC의 <code>context/ai-agent-skills/</code>에 이미 스킬 패키징 인프라가 있습니다. 여기에 코딩 스킬을 추가합니다.</p>
+
+  <div class="file-tree"><span class="new">context/ai-agent-skills/</span>
+├── obsidian-cli-vault-ops/     <span class="exist"># 기존 (지식 관리용)</span>
+├── <span class="new">deploy-preview/</span>              <span class="new"># NEW: 배포 프리뷰 스킬</span>
+│   ├── SKILL.md
+│   └── scripts/deploy.py
+├── <span class="new">db-migration/</span>               <span class="new"># NEW: DB 마이그레이션 스킬</span>
+│   ├── SKILL.md
+│   └── references/schema-guide.md
+└── <span class="new">api-testing/</span>                <span class="new"># NEW: API 테스트 스킬</span>
+    ├── SKILL.md
+    └── scripts/run_api_tests.py</div>
+
+  <p>스킬의 <strong>점진적 노출(Progressive Disclosure)</strong>: metadata만 시스템 프롬프트에 로드하고, 관련 작업 시에만 전체 SKILL.md를 읽음. 컨텍스트 효율 극대화.</p>
+
+  <!-- 2-4 -->
+  <h3>4. Initializer &amp; Progress Tracking</h3>
+  <p>Anthropic의 장기 실행 에이전트 패턴을 적용합니다.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent);">Initializer Agent (첫 세션)</div>
+      <ul>
+        <li><code>init.sh</code> 생성 &mdash; 개발 서버 빠른 시작</li>
+        <li><code>claude-progress.txt</code> 생성 &mdash; 세션 간 진행 기록</li>
+        <li>Feature List (JSON) 생성 &mdash; 사용자 프롬프트를 수백 개 테스트 가능한 요구사항으로 확장</li>
+        <li>초기 git commit으로 기준선 설정</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">Coding Agent (이후 세션)</div>
+      <ul>
+        <li><code>pwd</code> → git log → <code>claude-progress.txt</code> 읽기로 오리엔테이션</li>
+        <li>Feature List에서 미완료 항목 선택</li>
+        <li>한 번에 한 기능만 구현</li>
+        <li>완료 후 git commit + progress 업데이트</li>
+        <li>Feature List의 <code>passes</code> 필드만 변경 가능 (삭제/수정 금지)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2-5 -->
+  <h3>5. 서브 에이전트 &mdash; 컨텍스트 방화벽</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>서브 에이전트</th><th>역할</th><th>모델</th><th>KC 연결</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Researcher</strong></td><td>코드베이스 탐색, 패턴 분석</td><td>Haiku (저비용)</td><td>tech/ 문서 참조</td></tr>
+        <tr><td><strong>Implementer</strong></td><td>기능 구현</td><td>Sonnet</td><td>ADR, 컨벤션 참조</td></tr>
+        <tr><td><strong>Reviewer</strong></td><td>코드 리뷰, 보안 체크</td><td>Opus</td><td>보안 정책 참조</td></tr>
+        <tr><td><strong>Tester</strong></td><td>테스트 작성 및 실행</td><td>Sonnet</td><td>테스트 가이드 참조</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>중간 과정의 노이즈를 흡수하고 최종 결과만 상위에 전달 &rarr; <strong>컨텍스트 방화벽</strong>.</p>
+
+  <!-- 2-6 -->
+  <h3>6. 테스트 &amp; 검증 인프라</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent4);">백프레셔 메커니즘</div>
+      <ul>
+        <li>타입 체크 (TypeScript strict mode)</li>
+        <li>유닛 테스트 (실패만 표면화)</li>
+        <li>빌드 검증</li>
+        <li>코드 커버리지 임계값</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent2);">브라우저 자동화 (선택)</div>
+      <ul>
+        <li>Puppeteer/Playwright MCP로 E2E 테스트</li>
+        <li>에이전트가 직접 UI 버그 발견 &amp; 수정</li>
+        <li>코드만으로 불가능한 시각적 검증</li>
+        <li>스크린샷 기반 회귀 테스트</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2-7 -->
+  <h3>7. 지식 피드백 루프 &mdash; KC로 돌아오기</h3>
+  <p>코딩 과정에서 생성된 지식을 다시 KC에 기록하여 <strong>순환 구조</strong>를 만듭니다.</p>
+
+  <div class="flow">
+    <div class="flow-step">코딩 중 아키텍처 결정</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">KC decisions/에 ADR 작성</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">다음 에이전트가 ADR 참조</div>
+    <span class="flow-arrow">&circlearrowleft;</span>
+  </div>
+
+  <div class="flow">
+    <div class="flow-step">반복 실수 발견</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">CLAUDE.md에 안티패턴 추가</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step">에이전트가 같은 실수 방지</div>
+    <span class="flow-arrow">&circlearrowleft;</span>
+  </div>
+</div>
+
+<!-- ========== 2-8. HARNESS INIT SKILL ========== -->
+  <!-- 2-8 -->
+  <h3>8. Harness Init 스킬 &mdash; 하네스를 만들어주는 하네스</h3>
+  <p>매 프로젝트마다 CLAUDE.md, hooks, init.sh를 수동으로 만드는 건 <strong>하네스 엔지니어링 원칙에 위배</strong>됩니다. 하네스 자체를 자동 생성하는 내부 스킬이 필요합니다.</p>
+
+  <div class="hbox hbox-green">
+    <h4>harness-init 스킬이 하는 일</h4>
+    <div class="table-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>단계</th><th>자동 수행 내용</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. 스택 감지</strong></td><td><code>package.json</code>, <code>pyproject.toml</code>, <code>Makefile</code> 등을 읽어 언어, 프레임워크, 테스트/린트/빌드 명령어 자동 탐지</td></tr>
+          <tr><td><strong>2. 프로파일 질문</strong></td><td>프로젝트 유형(외부/내부), 도메인 리스크(높음/중간/낮음), KC 연결 여부, 팀 규모</td></tr>
+          <tr><td><strong>3. 하네스 생성</strong></td><td>프로파일에 따라 Heavy/Medium/Light 하네스 파일 자동 생성</td></tr>
+          <tr><td><strong>4. 검증</strong></td><td>CLAUDE.md 줄 수, settings.json 유효성, init.sh 실행 가능 여부, 훅 dry-run</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h4>자동 생성되는 파일</h4>
+  <div class="code-block" style="font-size:12px;">CLAUDE.md                 ← 프로젝트 특성에 맞게 자동 작성 (60줄 이내)
+AGENTS.md                 ← CLAUDE.md 미러 (Codex용)
+.claude/settings.json     ← 감지된 스택 기반 훅 + 권한 자동 설정
+init.sh                   ← 의존성 설치 + 서버 시작 스크립트
+claude-progress.txt       ← 세션 추적 초기화
+features.json             ← Heavy 하네스일 때만 생성</div>
+
+  <h4>하네스 프로파일 3단계</h4>
+  <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+    <div class="card" style="border-color:rgba(239,68,68,0.3);">
+      <div class="card-label" style="color:#f87171;">Heavy</div>
+      <p>고위험 외부 서비스</p>
+      <ul>
+        <li>도메인 규칙 + 안티패턴</li>
+        <li>PII/시크릿 검사 훅</li>
+        <li>서브에이전트 가이드</li>
+        <li>features.json 생성</li>
+        <li>KC 연결 필수</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(245,158,11,0.3);">
+      <div class="card-label" style="color:var(--accent4);">Medium</div>
+      <p>일반 외부 서비스</p>
+      <ul>
+        <li>컨벤션 + 안티패턴</li>
+        <li>테스트 + 시크릿 훅</li>
+        <li>KC 연결 선택</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(52,211,153,0.3);">
+      <div class="card-label" style="color:var(--accent3);">Light</div>
+      <p>내부 도구</p>
+      <ul>
+        <li>스택 + 명령어만</li>
+        <li>타입체크 + 시크릿 훅</li>
+        <li>KC 선택</li>
+      </ul>
+    </div>
+  </div>
+
+  <blockquote>
+    이 스킬은 KC의 <code>context/ai-agent-skills/harness-init/</code>에 등록하고, <code>sync_agent_skill.py</code>로 Claude/Codex 런타임에 배포합니다. 모든 프로젝트에서 <code>/harness-init</code> 한 번이면 셋업 끝.
+  </blockquote>
+</div>
+
+<!-- ========== 2-9. MAINTENANCE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">03</div>
+    <h2>하네스 유지보수 &amp; 진화</h2>
+  </div>
+
+  <p>하네스는 <strong>만들고 끝이 아닙니다</strong>. 에이전트가 실수할 때마다 하네스가 진화해야 합니다.</p>
+
+  <h3>하네스 진화 사이클</h3>
+  <div class="flow">
+    <div class="flow-step" style="border-color:var(--accent5);">에이전트 실수 발생</div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent4);">원인 분석<br><small style="color:var(--text-dim);">하네스 문제? 모델 문제?</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent3);">하네스 업데이트<br><small style="color:var(--text-dim);">CLAUDE.md / Hook / Skill</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent);">검증 &amp; 팀 전파</div>
+    <span class="flow-arrow">&circlearrowleft;</span>
+  </div>
+
+  <h3>업데이트 대상별 가이드</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>에이전트가 이런 실수를 하면</th><th>이것을 업데이트</th><th>예시</th></tr></thead>
+      <tbody>
+        <tr><td>같은 코딩 실수 반복</td><td><code>CLAUDE.md</code> Anti-patterns</td><td>"❌ bare except → ✅ 구체적 예외 타입"</td></tr>
+        <tr><td>타입 에러 커밋</td><td><code>settings.json</code> PostEdit 훅 강화</td><td>mypy strict 추가</td></tr>
+        <tr><td>시크릿 노출</td><td><code>settings.json</code> PreCommit 훅 추가</td><td>grep 패턴에 새 키 형식 추가</td></tr>
+        <tr><td>도메인 규칙 위반</td><td>해당 <code>SKILL.md</code> 규칙 보강</td><td>"면책 조항 없는 리포트 거부"</td></tr>
+        <tr><td>세션 간 작업 손실</td><td><code>PostSession</code> 훅 개선</td><td>progress 기록 + 자동 커밋 강화</td></tr>
+        <tr><td>컨텍스트 오염으로 성능 저하</td><td>서브에이전트 분리 추가</td><td>연구/구현/리뷰 에이전트 분리</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>주기적 하네스 점검 (월 1회 권장)</h3>
+  <ul>
+    <li>CLAUDE.md Anti-patterns: 최근 1개월 에이전트 실수에서 새 패턴 추출</li>
+    <li>Hooks: 불필요한 훅 제거 (모델 향상으로 불필요해진 것), 새로운 검증 추가</li>
+    <li>Skills: 사용하지 않는 스킬 정리, 자주 쓰는 작업 패턴 스킬화</li>
+    <li>KC 동기화: ADR/기술문서가 실제 코드와 일치하는지 확인</li>
+    <li>팀 공통 템플릿: 검증된 개선사항을 팀 공통 하네스 템플릿에 반영</li>
+  </ul>
+</div>
+
+<!-- ========== 2-10. TROUBLESHOOTING ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(239,68,68,0.15);color:#f87171;">04</div>
+    <h2>트러블슈팅 가이드</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+      <tbody>
+        <tr><td>에이전트가 CLAUDE.md 규칙을 무시</td><td>CLAUDE.md가 너무 길거나 모호</td><td>60줄 이내로 축소, 구체적 규칙으로 변경. "~하지 마라"보다 "~해라"가 효과적</td></tr>
+        <tr><td>훅이 작동하지 않음</td><td>settings.json 경로 오류 또는 명령어 오타</td><td><code>bash -c "{hook_command}"</code>로 수동 테스트 후 수정</td></tr>
+        <tr><td>훅이 너무 느려서 작업 방해</td><td>전체 테스트 스위트 실행 중</td><td>실패만 표면화 (<code>| grep FAIL</code>), 또는 변경 파일만 대상으로 축소</td></tr>
+        <tr><td>에이전트가 세션 간 맥락을 잃음</td><td>claude-progress.txt 미작성</td><td>PostSession 훅에 자동 기록 추가, git commit 강제</td></tr>
+        <tr><td>서브에이전트가 엉뚱한 결과 반환</td><td>서브에이전트에 컨텍스트 부족</td><td>서브에이전트 프롬프트에 KC 참조 경로 명시</td></tr>
+        <tr><td>스킬이 로드되지 않음</td><td>SKILL.md frontmatter 오류</td><td><code>name</code>과 <code>description</code> 필드 확인, 파일 경로 확인</td></tr>
+        <tr><td>에이전트가 API 키를 코드에 삽입</td><td>PreCommit 시크릿 스캔 패턴 누락</td><td>grep 패턴에 해당 키 형식 추가 (<code>sk-ant-</code>, <code>OPENAI_</code> 등)</td></tr>
+        <tr><td>CLAUDE.md를 바꿨는데 효과가 없음</td><td>에이전트가 이미 로드한 이전 버전 사용 중</td><td>새 세션 시작 (컨텍스트 리셋), 또는 에이전트에게 "CLAUDE.md 다시 읽어" 지시</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="hbox hbox-blue">
+    <h4>디버깅 원칙</h4>
+    <p><strong>"모델 탓하기 전에 하네스를 점검하라."</strong> 에이전트가 기대 이하로 작동하면 이 순서로 확인:</p>
+    <ol style="padding-left:20px;margin-top:6px;">
+      <li>CLAUDE.md — 규칙이 명확하고 간결한가?</li>
+      <li>Hooks — 실제로 실행되고 있는가? 에러를 제대로 잡는가?</li>
+      <li>Skills — 필요한 스킬이 로드되고 있는가?</li>
+      <li>컨텍스트 — 불필요한 정보로 오염되지 않았는가?</li>
+      <li>KC 연결 — 에이전트가 올바른 참조를 읽고 있는가?</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ========== 2-11. KPI ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">05</div>
+    <h2>하네스 성과 측정 (KPI)</h2>
+  </div>
+
+  <p>하네스 도입 효과를 객관적으로 측정하기 위한 지표입니다.</p>
+
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">에이전트 자율 완료율</div>
+      <p>사람 개입 없이 에이전트가 기능을 완료한 비율. 하네스가 좋을수록 이 비율이 올라감.</p>
+      <p style="margin-top:6px;"><strong>측정:</strong> (자율 완료 PR 수) / (전체 PR 수)</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent4);">훅 차단율</div>
+      <p>PreCommit 훅이 문제를 사전에 차단한 횟수. 높을수록 가드레일이 잘 작동.</p>
+      <p style="margin-top:6px;"><strong>측정:</strong> 훅 실패 로그 카운트</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent5);">반복 실수 감소율</div>
+      <p>CLAUDE.md에 Anti-pattern 추가 후, 같은 실수 재발 여부. 0이면 하네스 진화가 효과적.</p>
+      <p style="margin-top:6px;"><strong>측정:</strong> 동일 패턴 실수 재발 횟수</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent);">세션 핸드오프 성공률</div>
+      <p>새 세션 시작 시 이전 작업을 정확히 이어서 하는 비율. progress 추적이 잘 되는지 확인.</p>
+      <p style="margin-top:6px;"><strong>측정:</strong> 오리엔테이션 실패 없이 작업 재개한 비율</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 2-12. ONBOARDING ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">06</div>
+    <h2>새 개발자 온보딩</h2>
+  </div>
+
+  <p>새 팀원이 하네스 환경에서 첫날부터 생산적으로 작업할 수 있도록 하는 가이드입니다.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단계</th><th>할 일</th><th>소요</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td>레포 클론 + <code>init.sh</code> 실행 &mdash; 개발 환경 자동 셋업</td><td>5분</td></tr>
+        <tr><td><strong>2</strong></td><td><code>CLAUDE.md</code> 읽기 &mdash; 프로젝트 규칙과 명령어 파악</td><td>5분</td></tr>
+        <tr><td><strong>3</strong></td><td><code>claude-progress.txt</code> + git log 확인 &mdash; 현재 진행 상태 파악</td><td>5분</td></tr>
+        <tr><td><strong>4</strong></td><td>Claude Code 또는 Codex로 첫 작업 브랜치 생성, 작은 작업 시작</td><td>즉시</td></tr>
+        <tr><td><strong>5</strong></td><td>훅이 자동으로 타입체크/린트/테스트를 돌려주므로 규칙을 외울 필요 없음</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote>
+    하네스의 진짜 가치: 새 개발자가 <strong>프로젝트 규칙을 몰라도 훅과 가드레일이 실수를 막아준다</strong>. CLAUDE.md는 사람에게 가이드, 에이전트에게 명령. 둘 다 같은 파일 하나로 온보딩.
+  </blockquote>
+</div>
+
+<!-- ========== 3. PROJECT STRUCTURE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">03</div>
+    <h2>코드 레포에 적용할 파일 구조</h2>
+  </div>
+
+  <p>각 프로젝트 레포(예: <code>ola-b2b-onprem-ibks</code>)에 다음 구조를 추가합니다:</p>
+
+<div class="file-tree">{project-repo}/
+├── <span class="new">CLAUDE.md</span>                   <span class="exist"># 프로젝트별 에이전트 지침 (60줄 이내)</span>
+├── <span class="new">AGENTS.md</span>                   <span class="exist"># Codex용 에이전트 지침</span>
+├── <span class="new">.claude/</span>
+│   ├── <span class="new">settings.json</span>           <span class="exist"># 권한, 훅 설정</span>
+│   └── <span class="new">skills/</span>                 <span class="exist"># 프로젝트 로컬 스킬</span>
+│       └── {skill-slug}/
+│           └── SKILL.md
+├── <span class="new">claude-progress.txt</span>         <span class="exist"># 세션 간 진행 기록</span>
+├── <span class="new">init.sh</span>                     <span class="exist"># 개발 환경 빠른 시작</span>
+├── <span class="new">features.json</span>               <span class="exist"># 기능 목록 + pass/fail 추적</span>
+│
+├── src/                        <span class="exist"># 기존 소스 코드</span>
+├── tests/                      <span class="exist"># 기존 테스트</span>
+├── <span class="link">→ knowledge-context/</span>        <span class="link"># KC 레포 참조 (submodule 또는 symlink)</span>
+└── ...</div>
+
+  <div class="hbox hbox-amber">
+    <h4>KC 연결 방법 선택</h4>
+    <div class="table-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>방식</th><th>장점</th><th>단점</th><th>권장 상황</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Git Submodule</strong></td><td>버전 고정, 명시적</td><td>수동 업데이트 필요</td><td>프로덕션 프로젝트</td></tr>
+          <tr><td><strong>CLAUDE.md에 경로 참조</strong></td><td>간단, 유연</td><td>에이전트가 직접 접근 불가</td><td>소규모 프로젝트</td></tr>
+          <tr><td><strong>MCP 서버</strong></td><td>동적 검색, 실시간</td><td>설정 복잡</td><td>대규모 지식 베이스</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 4. CLAUDE.MD TEMPLATE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">04</div>
+    <h2>CLAUDE.md 템플릿</h2>
+  </div>
+
+  <p>실제 프로젝트에 바로 적용할 수 있는 CLAUDE.md 골격입니다:</p>
+
+  <div class="code-block" style="font-size:12px;line-height:1.8;"># {프로젝트명}
+
+## Stack
+- Backend: FastAPI + Python 3.12
+- Frontend: Next.js 15 + TypeScript
+- DB: PostgreSQL 16
+- Infra: Docker Compose (로컬), K8s (프로덕션)
+
+## Commands
+- `make dev` — 개발 서버 시작
+- `make test` — 전체 테스트 실행
+- `make lint` — 린트 + 포맷 체크
+- `make build` — 프로덕션 빌드
+
+## Conventions
+- API 엔드포인트는 `/api/v1/` 접두사
+- 모든 DB 쿼리는 SQLAlchemy ORM 사용 (raw SQL 금지)
+- 에러 응답은 RFC 7807 Problem Details 형식
+- 컴포넌트는 feature/ 폴더에 co-locate
+
+## Anti-patterns (에이전트가 자주 하는 실수)
+- ❌ any 타입 사용 → ✅ 구체적 타입 정의
+- ❌ console.log 남기기 → ✅ structured logger 사용
+- ❌ API 응답을 그대로 state에 저장 → ✅ DTO 변환 후 저장
+
+## Knowledge Context 참조
+- 아키텍처 결정: `knowledge-context/context/decisions/`
+- API 설계 원칙: `knowledge-context/context/tech/conventions/`
+- 고객 요구사항: `knowledge-context/context/business/clients/`
+
+## Session Rules
+- 한 번에 하나의 기능만 작업
+- 완료 후 반드시 git commit + claude-progress.txt 업데이트
+- 테스트 통과 확인 후에만 기능 완료로 마킹</div>
+</div>
+
+<!-- ========== 5. HOOKS CONFIG ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">05</div>
+    <h2>Hooks 설정 예시</h2>
+  </div>
+
+  <div class="code-block" style="font-size:12px;line-height:1.8;">// .claude/settings.json
+{
+  "permissions": {
+    "allow": [
+      "Bash(make dev)",
+      "Bash(make test)",
+      "Bash(make lint)",
+      "Bash(make build)",
+      "Bash(git *)"
+    ]
+  },
+  "hooks": {
+    "PostEdit": [
+      {
+        "command": "make lint 2>&1 | tail -20 || true",
+        "description": "린트 체크 (실패만 표시)"
+      }
+    ],
+    "PreCommit": [
+      {
+        "command": "make test 2>&1 | grep -E 'FAIL|ERROR' || echo ''",
+        "description": "테스트 실패만 표면화"
+      }
+    ],
+    "PostSession": [
+      {
+        "command": "date >> claude-progress.txt && git add -A && git commit -m 'session: progress update'",
+        "description": "세션 종료 시 진행 기록"
+      }
+    ]
+  }
+}</div>
+</div>
+
+<!-- ========== 6. ACTION PLAN ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">06</div>
+    <h2>실행 로드맵</h2>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase-block" style="background:rgba(108,138,255,0.03);">
+    <div class="phase-head">
+      <span class="phase-badge" style="background:rgba(108,138,255,0.15);color:var(--accent);">Week 1</span>
+      <h3>기반 구축</h3>
+    </div>
+    <ul class="task-list">
+      <li>대상 프로젝트 선정 (예: <code>ola-b2b-onprem-ibks</code>)</li>
+      <li><code>CLAUDE.md</code> 작성 &mdash; 위 템플릿 기반, 60줄 이내로 프로젝트에 맞게 커스터마이징</li>
+      <li><code>AGENTS.md</code> 작성 &mdash; Codex용 동일 내용</li>
+      <li><code>init.sh</code> 작성 &mdash; 개발 환경 원클릭 셋업 (의존성 설치, DB 마이그레이션, 서버 시작)</li>
+      <li><code>claude-progress.txt</code> 초기화</li>
+      <li><code>.claude/settings.json</code>에 기본 권한 + 훅 설정</li>
+    </ul>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-block" style="background:rgba(52,211,153,0.03);">
+    <div class="phase-head">
+      <span class="phase-badge" style="background:rgba(52,211,153,0.15);color:var(--accent3);">Week 2</span>
+      <h3>훅 &amp; 백프레셔</h3>
+    </div>
+    <ul class="task-list">
+      <li>PostEdit 훅: 타입 체크 + 린트 (실패만 표면화)</li>
+      <li>PreCommit 훅: 유닛 테스트 실행 (실패 시 커밋 차단)</li>
+      <li>PostSession 훅: progress 기록 + 자동 커밋</li>
+      <li>훅 작동 검증 &mdash; 의도적 에러 주입 후 에이전트 자동 수정 확인</li>
+      <li>에이전트 실수 패턴 수집 시작 &rarr; CLAUDE.md Anti-patterns 섹션에 추가</li>
+    </ul>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase-block" style="background:rgba(245,158,11,0.03);">
+    <div class="phase-head">
+      <span class="phase-badge" style="background:rgba(245,158,11,0.15);color:var(--accent4);">Week 3</span>
+      <h3>KC 연결 &amp; 스킬</h3>
+    </div>
+    <ul class="task-list">
+      <li>KC를 코드 레포에 연결 (submodule 또는 CLAUDE.md 참조)</li>
+      <li>첫 번째 코딩 스킬 작성 &mdash; 프로젝트 배포 스킬 (<code>deploy-preview/SKILL.md</code>)</li>
+      <li>KC의 <code>context/ai-agent-skills/</code>에 등록 + <code>sync_agent_skill.py</code> 실행</li>
+      <li>에이전트가 KC의 ADR/기술문서를 참조하여 코딩하는지 검증</li>
+      <li>코딩 중 발생한 아키텍처 결정을 KC <code>decisions/</code>에 ADR로 기록</li>
+    </ul>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="phase-block" style="background:rgba(167,139,250,0.03);">
+    <div class="phase-head">
+      <span class="phase-badge" style="background:rgba(167,139,250,0.15);color:var(--accent2);">Week 4</span>
+      <h3>장기 실행 &amp; 서브에이전트</h3>
+    </div>
+    <ul class="task-list">
+      <li>Initializer Agent 프롬프트 작성 &mdash; 첫 세션에서 init.sh, progress, feature list 자동 생성</li>
+      <li>Feature List (JSON) 구조 설계 &mdash; category, description, passes 필드</li>
+      <li>서브에이전트 구성 &mdash; Researcher(Haiku) + Implementer(Sonnet) + Reviewer(Opus)</li>
+      <li>장기 실행 테스트 &mdash; 에이전트에게 멀티세션 기능 구현 위임, 세션 핸드오프 검증</li>
+    </ul>
+  </div>
+
+  <!-- Phase 5 -->
+  <div class="phase-block" style="background:rgba(244,114,182,0.03);">
+    <div class="phase-head">
+      <span class="phase-badge" style="background:rgba(244,114,182,0.15);color:var(--accent5);">Month 2+</span>
+      <h3>고도화 &amp; 팀 전파</h3>
+    </div>
+    <ul class="task-list">
+      <li>브라우저 자동화 테스트 추가 (Puppeteer/Playwright MCP)</li>
+      <li>두 번째 프로젝트에 동일 하네스 적용 (<code>onelineai-claw</code>)</li>
+      <li>Toss 패턴 적용: 검증된 CLAUDE.md + 훅을 <strong>팀 공통 템플릿으로 승격</strong></li>
+      <li>KC <code>_templates/</code>에 <strong>코딩-하네스-셋업</strong> 템플릿 추가</li>
+      <li>자동 가비지 컬렉션: 주기적 lint + 리팩터링 PR 생성 에이전트 설정</li>
+      <li>Data Flywheel: 에이전트 실행 로그 → 실수 패턴 분석 → CLAUDE.md 지속 개선</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== 7. SUCCESS CRITERIA ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">07</div>
+    <h2>성공 기준</h2>
+  </div>
+
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+    <div class="card" style="text-align:center;padding:18px;">
+      <div style="font-size:28px;font-weight:800;color:var(--accent3);">&lt;60</div>
+      <div class="card-label">CLAUDE.md 줄 수</div>
+      <p>간결할수록 효과적</p>
+    </div>
+    <div class="card" style="text-align:center;padding:18px;">
+      <div style="font-size:28px;font-weight:800;color:var(--accent);">0</div>
+      <div class="card-label">수동 컨텍스트 주입</div>
+      <p>에이전트가 스스로 KC 참조</p>
+    </div>
+    <div class="card" style="text-align:center;padding:18px;">
+      <div style="font-size:28px;font-weight:800;color:var(--accent4);">100%</div>
+      <div class="card-label">훅 통과율</div>
+      <p>타입체크+린트+테스트 자동</p>
+    </div>
+    <div class="card" style="text-align:center;padding:18px;">
+      <div style="font-size:28px;font-weight:800;color:var(--accent5);">&#8734;</div>
+      <div class="card-label">세션 연속성</div>
+      <p>progress.txt로 무한 세션 핸드오프</p>
+    </div>
+  </div>
+
+  <blockquote style="margin-top:20px;border-left-color:var(--accent3);font-size:15px;">
+    "모델은 아마 괜찮다. 하네스의 문제일 뿐이다."<br>
+    <span class="src">&mdash; HumanLayer. 모델을 바꾸기 전에 CLAUDE.md, 훅, 스킬, 서브에이전트를 먼저 점검하라.</span>
+  </blockquote>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="container">
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="knowledge_context_review.html"><div><div class="nav-dir">&larr; 이전</div><div class="nav-title">KC 문제점 &amp; 개선점</div></div></a>
+    <a class="nav-btn nav-next" href="project_harness_playbook.html"><div><div class="nav-dir">다음 &rarr;</div><div class="nav-title">프로젝트별 하네스 플레이북</div></div></a>
+  </div>
+</div>
+
+</body>
+</html>

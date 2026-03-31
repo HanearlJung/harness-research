@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel.io — 하네스 엔지니어링이란? 2026년 AI 에이전트 개발의 핵심</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">Channel.io — 하네스 엔지니어링이란?</span>
+  </div>
+</nav>
+
+<div class="article-hero">
+  <span class="ah-company" style="background:rgba(56,189,248,0.12);color:var(--accent6);">CHANNEL.IO</span>
+  <h1 class="ah-title">하네스 엔지니어링이란? 2026년 AI 에이전트 개발의 핵심</h1>
+  <p class="ah-meta">Lena, Content Marketer · 2026.03.16 · <a href="https://channel.io/ko/blog/articles/what-is-harness-2611ddf1" target="_blank">원문 보기</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 하네스란 무엇인가 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">1</div>
+      <h2>하네스란 무엇인가</h2>
+    </div>
+    <p>"하네스(Harness)"는 원래 말에게 씌우는 <strong>마구(馬具)</strong>에서 유래한 용어다. 말의 강력한 힘을 제어하고 방향을 잡아주는 장치처럼, AI 에이전트의 지능을 안전하고 효과적으로 운용하기 위한 제어 시스템을 의미한다.</p>
+    <blockquote>
+      하네스 엔지니어링이란, AI 에이전트가 실무 환경에서 안전하고 효과적으로 동작하도록 설계하는 <strong>제어·감시·개선 구조</strong>를 말한다.
+    </blockquote>
+    <h3>3가지 핵심 기능</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>기능</th><th>역할</th><th>비유</th></tr></thead>
+        <tbody>
+          <tr><td><strong>제어(Control)</strong></td><td>에이전트의 행동 범위와 권한을 설정</td><td>마구의 고삐 — 방향 제어</td></tr>
+          <tr><td><strong>감시(Monitor)</strong></td><td>실시간으로 에이전트 행동을 추적·기록</td><td>마구의 재갈 — 과도한 행동 억제</td></tr>
+          <tr><td><strong>개선(Improve)</strong></td><td>피드백 루프를 통한 지속적 성능 향상</td><td>마구의 조정 — 최적 상태 유지</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. 왜 지금 하네스 엔지니어링인가 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">2</div>
+      <h2>왜 지금 하네스 엔지니어링인가</h2>
+    </div>
+    <h3>2025 → 2026 전환점</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>구분</th><th>2025년</th><th>2026년</th></tr></thead>
+        <tbody>
+          <tr><td>핵심 관심</td><td>모델 성능 경쟁</td><td>에이전트 운용 품질</td></tr>
+          <tr><td>주요 과제</td><td>더 똑똑한 모델 만들기</td><td>에이전트를 안전하게 동작시키기</td></tr>
+          <tr><td>경쟁 우위</td><td>모델 파라미터 크기</td><td>하네스 설계 수준</td></tr>
+          <tr><td>실패 원인</td><td>모델 능력 부족</td><td>제어 시스템 부재</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>섀도우 AI 위험</h3>
+    <div class="hbox hbox-amber">
+      <h4>관리되지 않는 AI 사용이 초래하는 3가지 위험</h4>
+      <ul>
+        <li><strong>데이터 유출</strong> — 민감한 내부 데이터가 외부 AI 서비스로 무단 전송</li>
+        <li><strong>품질 불균형</strong> — 팀마다 다른 AI 사용 방식으로 산출물 품질 편차 발생</li>
+        <li><strong>책임 불명확</strong> — AI가 생성한 결과물에 대한 책임 소재 모호</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 3. 핵심 3요소 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">3</div>
+      <h2>핵심 3요소</h2>
+    </div>
+
+    <h3>3-1. 가드레일 설치</h3>
+    <p>에이전트의 입력과 출력 양쪽에 안전장치를 설치하여 유해하거나 부적절한 행동을 사전에 차단한다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>단계</th><th>검증 항목</th><th>대표 도구</th></tr></thead>
+        <tbody>
+          <tr><td><strong>입력 단계</strong></td><td>유해 프롬프트 감지, 인젝션 공격 차단</td><td>Llama Guard</td></tr>
+          <tr><td><strong>출력 단계</strong></td><td>환각(hallucination) 검증, 정책 위반 필터링</td><td>NeMo Guardrails</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3-2. 데이터 거버넌스</h3>
+    <p>AI가 접근하는 데이터의 전 생명주기를 관리하는 체계다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>영역</th><th>핵심 활동</th><th>참고</th></tr></thead>
+        <tbody>
+          <tr><td><strong>입력 관리</strong></td><td>민감정보 마스킹, 데이터 분류</td><td>PII 자동 탐지</td></tr>
+          <tr><td><strong>접근 권한</strong></td><td>역할 기반 접근 제어(RBAC)</td><td>Microsoft Purview</td></tr>
+          <tr><td><strong>출력 검증</strong></td><td>결과물 내 민감정보 유출 확인</td><td>DLP 정책 적용</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3-3. 모니터링 및 피드백 순환</h3>
+    <p>에이전트의 동작을 실시간으로 추적하고, 문제 발생 시 자동으로 개선 사이클을 가동한다.</p>
+    <div class="flow">
+      <span class="flow-step" style="border-color:var(--accent6);">오류 감지</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent6);">원인 분석</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent6);">개선 반영</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step" style="border-color:var(--accent6);">재검증</span>
+      <span class="flow-arrow">↻</span>
+    </div>
+  </div>
+
+  <!-- 4. 실무적 가치 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">4</div>
+      <h2>실무적 가치</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">⚠ 하네스 없을 때</div>
+        <ul>
+          <li>에이전트가 예측 불가능한 행동 수행</li>
+          <li>데이터 유출 및 보안 사고 발생 가능</li>
+          <li>오류 원인 추적 불가</li>
+          <li>품질 편차가 심하고 일관성 부재</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent3);">✓ 하네스 적용 시</div>
+        <ul>
+          <li>정의된 범위 내에서 일관된 동작</li>
+          <li>민감 데이터 자동 보호</li>
+          <li>실시간 모니터링으로 즉시 대응</li>
+          <li>피드백 루프를 통한 지속적 개선</li>
+        </ul>
+      </div>
+    </div>
+    <blockquote>
+      하네스는 AI 에이전트의 <strong>안전벨트</strong>와 같다. 없어도 달릴 수는 있지만, 사고가 나면 치명적이다.
+    </blockquote>
+  </div>
+
+  <!-- 5. 글로벌 AI 기업 입장 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">5</div>
+      <h2>글로벌 AI 기업의 입장</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>기업</th><th>접근 방식</th><th>핵심 전략</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OpenAI</strong></td><td>Codex 하네스 내재화</td><td>모델과 하네스의 통합 후훈련, 도구 사용 최적화</td></tr>
+          <tr><td><strong>Anthropic</strong></td><td>Claude Code 하네스 설계</td><td>컨텍스트 관리, 서브에이전트 격리, 훅 시스템</td></tr>
+          <tr><td><strong>Google DeepMind</strong></td><td>AutoHarness 자동 합성</td><td>코드 기반 검증 레이어 자동 생성, 규칙 준수 강제</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 6. 채널톡 실무 사례: ALF -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">6</div>
+      <h2>채널톡 실무 사례: ALF</h2>
+    </div>
+    <p>채널톡의 AI 에이전트 <strong>ALF</strong>는 하네스 엔지니어링의 실무 적용 사례다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent6);">태스크 기능</div>
+        <p>ALF는 정해진 <strong>태스크(Task)</strong> 단위로 동작한다. 각 태스크는 명확한 입력·처리·출력 구조를 가지며, 사전에 정의된 절차 안에서만 동작한다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent6);">가드레일</div>
+        <p>고객 응대 시 부적절한 응답을 차단하는 다단계 필터링이 적용되어 있다. 응답 전 검증과 사후 모니터링이 함께 동작한다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent6);">정해진 절차 안에서 동작</div>
+        <p>ALF는 자유롭게 판단하지 않는다. <strong>정해진 절차와 규칙</strong> 안에서만 동작하며, 범위 밖의 요청은 사람에게 에스컬레이션한다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 핵심 요약 -->
+  <div class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">7</div>
+      <h2>핵심 요약</h2>
+    </div>
+    <div class="hbox hbox-blue">
+      <h4>하네스 엔지니어링의 본질</h4>
+      <ul>
+        <li>AI 에이전트의 <strong>리스크를 구조적으로 관리</strong>하는 엔지니어링 분야</li>
+        <li>모델 성능만으로는 해결할 수 없는 <strong>안전·안정적 운용 구조</strong>를 설계</li>
+        <li>가드레일, 데이터 거버넌스, 모니터링의 <strong>3요소가 유기적으로 결합</strong></li>
+        <li>2026년 이후 AI 에이전트 도입의 <strong>필수 기반 기술</strong>로 자리매김</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_wikidocs.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">위키독스 — 하네스 엔지니어링</div></div></a>
+    <a class="nav-btn nav-next" href="article_alphaxiv.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">Google DeepMind — AutoHarness</div></div></a>
+  </div>
+</div>
+</body>
+</html>

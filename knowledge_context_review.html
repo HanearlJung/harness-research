@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge Context 리뷰 — 문제점 및 개선점</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .severity { display:inline-block; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:0.3px; }
+  .sev-high { background:rgba(239,68,68,0.15); color:#f87171; }
+  .sev-med { background:rgba(245,158,11,0.15); color:#fbbf24; }
+  .sev-low { background:rgba(52,211,153,0.15); color:var(--accent3); }
+  .grade { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:9px; font-weight:800; font-size:16px; }
+  .grade-a { background:rgba(52,211,153,0.15); color:var(--accent3); }
+  .grade-b { background:rgba(108,138,255,0.15); color:var(--accent); }
+  .grade-c { background:rgba(245,158,11,0.15); color:var(--accent4); }
+  .radar { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+  .radar-item { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+  .radar-item .grade { flex-shrink:0; }
+  .radar-label { font-weight:700; font-size:13.5px; }
+  .radar-note { font-size:12px; color:var(--text-dim); }
+  .priority-tag { display:inline-block; padding:2px 8px; border-radius:5px; font-size:11px; font-weight:700; font-family:'SF Mono','Fira Code',monospace; }
+  .p0 { background:rgba(239,68,68,0.15); color:#f87171; }
+  .p1 { background:rgba(245,158,11,0.15); color:#fbbf24; }
+  .p2 { background:rgba(108,138,255,0.15); color:var(--accent); }
+  .p3 { background:rgba(167,139,250,0.15); color:var(--accent2); }
+  .issue-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin-bottom:12px; }
+  .issue-header { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .issue-card p { font-size:13.5px; color:var(--text-dim); }
+  .issue-card code { font-size:12px; }
+  .improvement-row { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+  .improvement-row:last-child { border-bottom:none; }
+  .improvement-body { flex:1; }
+  .improvement-body h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .improvement-body p { font-size:13px; color:var(--text-dim); }
+  .effort-tag { display:inline-block; padding:2px 8px; border-radius:5px; font-size:11px; color:var(--text-dim); background:var(--surface2); margin-left:6px; }
+  @media(max-width:700px) { .radar { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">&larr; 통합 가이드</a>
+    <span class="topbar-title">KC 리뷰 &mdash; 문제점 &amp; 개선점</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="article-hero" style="background:linear-gradient(135deg,#0f1117 0%,#1e1520 50%,#0f1117 100%);">
+  <div class="ah-company tag tag-pink" style="font-size:13px;">Audit Report</div>
+  <h1 class="ah-title" style="background:linear-gradient(135deg,#e1e4ed 0%,#f472b6 60%,#f59e0b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Knowledge Context<br>문제점 &amp; 개선점</h1>
+  <div class="ah-meta">
+    <code style="color:var(--accent5);">one-line-ai/knowledge-context</code> 전수 감사 결과<br>
+    구조적 결함 4건 &middot; 운영 리스크 6건 &middot; 개선 제안 9건
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ========== HEALTH SCORE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">H</div>
+    <h2>건강도 평가</h2>
+  </div>
+
+  <div class="radar">
+    <div class="radar-item">
+      <div class="grade grade-a">A</div>
+      <div><div class="radar-label">아키텍처 명확성</div><div class="radar-note">잘 계층화됨, 규칙이 top-down 흐름</div></div>
+    </div>
+    <div class="radar-item">
+      <div class="grade grade-a">A-</div>
+      <div><div class="radar-label">문서 완성도</div><div class="radar-note">포괄적, 온보딩 시나리오만 약간 부족</div></div>
+    </div>
+    <div class="radar-item">
+      <div class="grade grade-b">B+</div>
+      <div><div class="radar-label">확장 준비도</div><div class="radar-note">브랜치/템플릿 성장 대비, 자동화 부족</div></div>
+    </div>
+    <div class="radar-item">
+      <div class="grade grade-b">B</div>
+      <div><div class="radar-label">운영 성숙도</div><div class="radar-note">구조 강력, 검증/가드닝 자동화 없음</div></div>
+    </div>
+    <div class="radar-item">
+      <div class="grade grade-c">C+</div>
+      <div><div class="radar-label">도구 이식성</div><div class="radar-note">Obsidian 중심, VS Code 사용자 불리</div></div>
+    </div>
+    <div class="radar-item">
+      <div class="grade grade-b">B</div>
+      <div><div class="radar-label">사용 편의성 (1-2인)</div><div class="radar-note">브랜치 전략이 방어적, 가벼운 오버헤드</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== STRUCTURAL ISSUES ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(239,68,68,0.15);color:#f87171;">A</div>
+    <h2>구조적 결함 (즉시 수정 필요)</h2>
+  </div>
+
+  <div class="issue-card">
+    <div class="issue-header">
+      <span class="severity sev-high">HIGH</span>
+      <strong>문서에 명시된 디렉터리가 실제로 존재하지 않음</strong>
+    </div>
+    <p><code>context/tech/AGENTS.md:32</code>에서 <code>architecture/</code> 서브디렉터리를 명시하고 있으나, 실제로 해당 디렉터리가 생성되지 않음. 에이전트가 이 AGENTS.md를 읽고 <code>context/tech/architecture/</code>에 문서를 생성하려 하면 실패할 수 있음.</p>
+    <p style="margin-top:8px;"><strong>수정:</strong> <code>context/tech/architecture/.gitkeep</code> 생성</p>
+  </div>
+
+  <div class="issue-card">
+    <div class="issue-header">
+      <span class="severity sev-med">MEDIUM</span>
+      <strong>회의록 템플릿 미준수</strong>
+    </div>
+    <p><code>context/projects/2026/IBK_AI_TAX_REPORT/meeting_note/260320.md</code>가 frontmatter 없이 <code># 미팅노트</code>로 시작. <code>context/meetings/AGENTS.md</code>에서 요구하는 필수 필드(<code>type</code>, <code>date</code>, <code>author</code>, <code>participants</code>, <code>status</code>)가 모두 누락됨.</p>
+    <p style="margin-top:8px;"><strong>비교:</strong> <code>context/meetings/2026-03-20-주간회의.md</code>는 올바르게 frontmatter 포함</p>
+  </div>
+
+  <div class="issue-card">
+    <div class="issue-header">
+      <span class="severity sev-med">MEDIUM</span>
+      <strong>빈 AGENTS.md 파일 (0바이트)</strong>
+    </div>
+    <p><code>members/HyunjunJeon/agent/rules/AGENTS.md</code>가 존재하지만 내용이 없음. 상위 <code>agent/AGENTS.md:37</code>에서 이 경로를 overlay 위치로 참조하고 있어, 에이전트가 이 파일을 읽으면 빈 규칙으로 해석할 수 있음.</p>
+    <p style="margin-top:8px;"><strong>수정:</strong> 내용을 채우거나 파일과 참조를 삭제</p>
+  </div>
+
+  <div class="issue-card">
+    <div class="issue-header">
+      <span class="severity sev-med">MEDIUM</span>
+      <strong>Git Submodule 미초기화</strong>
+    </div>
+    <p><code>context/projects/2026/IBKS_ONPREM_GENAI/</code>와 <code>onelineai-claw/</code>이 빈 디렉터리 상태. <code>.gitmodules</code>에 설정은 존재하나 클론 시 <code>--recursive</code> 없이 클론하면 빈 상태로 남음.</p>
+    <p style="margin-top:8px;"><strong>수정:</strong> README에 <code>git submodule update --init --recursive</code> 필수 안내 명시</p>
+  </div>
+</div>
+
+<!-- ========== SCALABILITY ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">B</div>
+    <h2>확장성 &amp; 운영 문제점</h2>
+  </div>
+
+  <!-- B1: Git -->
+  <h3>1. Git 4단계 브랜치 &mdash; 1-2인에 과도</h3>
+  <div class="flow">
+    <div class="flow-step"><code>{task}</code></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step"><code>{user}/main</code></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step"><code>staging</code></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step"><code>main</code></div>
+  </div>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:#f87171;">문제</div>
+      <ul>
+        <li>변경사항 반영에 최대 ~3일 지연 (task→user/main→staging→main)</li>
+        <li>1인 팀에서 <code>{user}/main</code> → <code>staging</code> PR은 자기 자신에게 리뷰 요청</li>
+        <li>매일 출퇴근 시 브랜치 동기화 의식(ritual)이 필요</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">의도된 설계</div>
+      <ul>
+        <li>팀 3인+ 확장 시 충돌 격리에 매우 효과적</li>
+        <li>CI가 브랜치 레이어 규칙을 강제하여 실수 방지</li>
+        <li>주간 <code>staging→main</code> PR이 지식 품질 게이트 역할</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- B2: Obsidian -->
+  <h3>2. Obsidian 종속성 &mdash; VS Code 사용자 2등 시민</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>기능</th><th>Obsidian</th><th>VS Code</th></tr></thead>
+      <tbody>
+        <tr><td>템플릿 자동 삽입</td><td>Templater 플러그인으로 원클릭</td><td style="color:#f87171;">수동 frontmatter 작성 필요</td></tr>
+        <tr><td>Wikilink 탐색</td><td>네이티브 지원</td><td style="color:var(--accent4);">별도 플러그인 필요 (Foam/Dendron)</td></tr>
+        <tr><td>지식 그래프</td><td>내장 그래프 뷰</td><td style="color:#f87171;">없음</td></tr>
+        <tr><td>Python 헬퍼</td><td>작동</td><td>작동</td></tr>
+        <tr><td>Git 워크플로</td><td>작동</td><td>작동</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>.obsidian/</code>이 올바르게 gitignore 처리되어 있고, 수동 템플릿 삽입이 "기본 가정"으로 문서화되어 있어 VS Code <strong>사용은 가능하지만 경험이 열등</strong>합니다.</p>
+
+  <!-- B3: Templates -->
+  <h3>3. 템플릿 39개 &mdash; 유지보수 부담</h3>
+  <p>9개 카테고리에 39개 파일. 각 <code>_base-*.md</code>에 Templater JavaScript가 포함되어 있어 variant 목록 변경 시 코드 수정이 필요. 현재 1-2인 팀에서 사용하는 실제 카테고리는 회의록과 에이전트 정도로 보임.</p>
+  <div class="hbox hbox-amber">
+    <h4>미사용 템플릿 후보</h4>
+    <p>context/ 하위 폴더 대부분이 <code>.gitkeep</code>만 있는 상태: <code>business/products/</code>, <code>business/proposals/</code>, <code>business/strategy/</code>, <code>tech/research/</code>, <code>tech/runbooks/</code>, <code>tech/conventions/</code>, <code>tech/api/</code>, <code>decisions/</code>. 해당하는 템플릿(비즈니스문서, 기술문서, ADR)은 아직 실사용되지 않고 있음.</p>
+  </div>
+
+  <!-- B4: Automation -->
+  <h3>4. 자동화 부재 &mdash; 수동 관리 의존</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>검증 영역</th><th>현재 상태</th><th>리스크</th></tr></thead>
+      <tbody>
+        <tr><td>브랜치 레이어</td><td style="color:var(--accent3);">CI 강제 (validate_pr.py)</td><td>없음</td></tr>
+        <tr><td>레포 구조</td><td style="color:var(--accent3);">CI 강제 (validate_repo.py)</td><td>없음</td></tr>
+        <tr><td>커밋 메시지</td><td style="color:#f87171;">스크립트 존재하나 CI 미연결</td><td>히스토리 비일관</td></tr>
+        <tr><td>Frontmatter 스키마</td><td style="color:#f87171;">검증 없음</td><td>필수 필드 누락</td></tr>
+        <tr><td>Wikilink 유효성</td><td style="color:#f87171;">검증 없음</td><td>깨진 링크</td></tr>
+        <tr><td>Stale 문서 감지</td><td style="color:#f87171;">없음</td><td>오래된 정보 누적</td></tr>
+        <tr><td>Submodule 최신성</td><td style="color:#f87171;">없음</td><td>프로젝트 동기화 누락</td></tr>
+        <tr><td>스킬 동기화</td><td style="color:var(--accent4);">수동 스크립트</td><td>런타임 불일치 가능</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== IMPROVEMENTS ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">C</div>
+    <h2>개선 제안 (우선순위순)</h2>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p0">P0</span>
+    <div class="improvement-body">
+      <h4>구조적 결함 4건 즉시 수정 <span class="effort-tag">30분</span></h4>
+      <p>누락 디렉터리 생성, frontmatter 보완, 빈 파일 정리, submodule 초기화 안내. 문서와 실제 구조의 불일치를 해소하여 에이전트 신뢰도를 높입니다.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p1">P1</span>
+    <div class="improvement-body">
+      <h4>CI에 커밋 메시지 검증 활성화 <span class="effort-tag">5분</span></h4>
+      <p><code>validate_commit_messages.py</code>가 이미 작성되어 있으나 워크플로에서 호출되지 않음. <code>pr-policy.yml</code>에 한 줄 추가로 Lore 프로토콜을 강제할 수 있습니다.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p2">P2</span>
+    <div class="improvement-body">
+      <h4>Frontmatter 스키마 검증 CI <span class="effort-tag">2시간</span></h4>
+      <p>각 <code>type</code>별 필수 필드를 JSON 스키마로 정의하고, CI에서 <code>context/</code> 내 모든 .md 파일의 frontmatter를 검증. 누락 필드 자동 경고.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p2">P3</span>
+    <div class="improvement-body">
+      <h4>비-Obsidian 사용자 가이드 <span class="effort-tag">1시간</span></h4>
+      <p>VS Code + Foam/Dendron 셋업 가이드를 README에 추가. <code>.vscode/settings.json</code> 추천 템플릿 제공. wikilink 플러그인 안내.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p2">P4</span>
+    <div class="improvement-body">
+      <h4>Submodule Staleness CI 경고 <span class="effort-tag">1시간</span></h4>
+      <p>submodule 포인터가 30일 이상 오래된 경우 PR 코멘트로 경고. 주간 cron CI로 자동 감지.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p3">P5</span>
+    <div class="improvement-body">
+      <h4>신규 멤버 "첫 문서 만들기" 워크스루 <span class="effort-tag">1시간</span></h4>
+      <p>현재 온보딩은 규칙 설명 위주. 구체적인 "이 명령 실행 → 이 폴더에 이 파일 생성 → 이렇게 커밋" 단계별 가이드를 <code>members/AGENTS.md</code>에 추가.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p3">P6</span>
+    <div class="improvement-body">
+      <h4>Stale 문서 자동 감지 <span class="effort-tag">2시간</span></h4>
+      <p>6개월 이상 미수정 문서를 <code>status: archived</code> 후보로 자동 목록화. 주간 리뷰 시 정리 대상으로 제안.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p3">P7</span>
+    <div class="improvement-body">
+      <h4>Wikilink 유효성 검사 CI <span class="effort-tag">2시간</span></h4>
+      <p><code>[[문서명]]</code> 링크가 실제 존재하는 파일을 가리키는지 CI에서 검증. 깨진 링크 PR 블로킹.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p3">P8</span>
+    <div class="improvement-body">
+      <h4>소규모 팀 브랜치 간소화 <span class="effort-tag">설계 변경</span></h4>
+      <p>팀이 2인 이하일 때는 <code>{user}/{task}</code> → <code>staging</code> → <code>main</code> 3단계로 간소화하고, 3인 이상 시 <code>{user}/main</code> 레이어를 추가하는 점진적 도입 방식 고려.</p>
+    </div>
+  </div>
+
+  <div class="improvement-row">
+    <span class="priority-tag p3">P9</span>
+    <div class="improvement-body">
+      <h4>스킬 동기화 자동화 <span class="effort-tag">30분</span></h4>
+      <p><code>context/ai-agent-skills/</code> 변경 감지 시 CI에서 <code>sync_agent_skill.py</code> 자동 실행 + 결과 커밋. 수동 동기화 누락 방지.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== POSITIVE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">+</div>
+    <h2>잘 되어 있는 것</h2>
+  </div>
+
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">AGENTS.md 23개 계층</div>
+      <p>모든 주요 폴더에 AGENTS.md가 배치되어 있고, 상하 계층이 일관됨. 루트→도메인→멤버→에이전트 순으로 오버라이드.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">Python 헬퍼 3개 정상 작동</div>
+      <p><code>resolve_agent_context.py</code>, <code>find_member_workspaces.py</code>, <code>validate_repo.py</code> 모두 테스트 통과.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">CI 브랜치 보호</div>
+      <p><code>main</code>과 <code>staging</code>에 직접 push 차단. PR 레이어 검증이 자동화되어 있어 실수 방지.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">스킬 동기화 모델</div>
+      <p>canonical → runtime 분리 구조가 명확. Claude와 Codex 모두 지원하며 <code>sync_agent_skill.py</code>로 일원화.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">_private/ 격리</div>
+      <p><code>.gitignore</code>에서 <code>members/*/_private/**</code>를 정확히 제외. 비공개 공간이 실수로 커밋되지 않음.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">템플릿 Base+Variant 패턴</div>
+      <p>모든 카테고리가 일관된 패턴. Fallback(generic) 옵션이 있어 variant 미선택 시에도 문서 생성 가능.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SUMMARY ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">!</div>
+    <h2>한 줄 결론</h2>
+  </div>
+
+  <blockquote style="border-left-color:var(--accent5);font-size:16px;">
+    아키텍처 설계는 A급이지만, <strong>자동화 검증 레이어가 부재</strong>하여 현재는 인간의 규율에 전적으로 의존하고 있다. 팀이 3인 이상으로 성장하기 전에 P0~P2 개선을 완료하면, 하네스 엔지니어링 원칙에 부합하는 지식 관리 시스템으로 완성된다.
+  </blockquote>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="container">
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="knowledge_context_guide.html"><div><div class="nav-dir">&larr; 이전</div><div class="nav-title">KC 사용 가이드</div></div></a>
+    <a class="nav-btn nav-next" href="coding_harness_blueprint.html"><div><div class="nav-dir">다음 &rarr;</div><div class="nav-title">코딩 하네스 구축 블루프린트</div></div></a>
+  </div>
+</div>
+
+</body>
+</html>
