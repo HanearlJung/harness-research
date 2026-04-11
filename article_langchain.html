@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain — Deep Agents 하네스</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">LangChain — Deep Agents 하네스</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(245,158,11,0.15); color:var(--accent4);">LANGCHAIN</span>
+  <h1 class="ah-title">Deep Agents 하네스</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">Harness capabilities</p>
+  <p class="ah-meta">LangChain Docs &nbsp;|&nbsp; <a href="https://docs.langchain.com/oss/python/deepagents/harness" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 개요 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <h2>개요 — 장기 실행 에이전트를 위한 핵심 기능</h2>
+    </div>
+    <p>LangChain의 Deep Agents 하네스는 <strong>장기 실행 에이전트 구축을 쉽게 만드는 여러 기능의 조합</strong>입니다. 단일 기능이 아니라, 에이전트가 복잡한 작업을 자율적으로 수행하는 데 필요한 인프라를 통합한 프레임워크입니다.</p>
+    <p>하네스는 6가지 핵심 영역으로 구성됩니다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">계획 기능</div>
+        <p>작업을 구조화된 TODO 리스트로 분해하고 추적합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">파일시스템 접근</div>
+        <p>가상 파일시스템을 통해 안전하게 파일을 읽고 씁니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">작업 위임</div>
+        <p>서브에이전트에게 작업을 위임하여 병렬 실행합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">컨텍스트 관리</div>
+        <p>자동 요약과 오프로딩으로 컨텍스트를 효율적으로 관리합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">코드 실행</div>
+        <p>샌드박스 환경에서 코드를 안전하게 실행합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">Human-in-the-Loop</div>
+        <p>사람의 승인이 필요한 지점에서 자동으로 중단합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 계획 기능 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <h2>계획 기능</h2>
+    </div>
+    <p>Deep Agents 하네스의 계획 기능은 <code>write_todos</code> 도구를 중심으로 구축됩니다. 에이전트는 이 도구를 사용하여 작업을 구조화된 TODO 리스트로 분해하고, 진행 상황을 추적합니다.</p>
+    <h3>작업 상태</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>상태</th><th>설명</th><th>전환 조건</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="tag tag-amber">pending</span></td><td>아직 시작되지 않은 작업</td><td>초기 생성 시</td></tr>
+          <tr><td><span class="tag tag-blue">in_progress</span></td><td>현재 진행 중인 작업</td><td>에이전트가 작업 시작 시</td></tr>
+          <tr><td><span class="tag tag-green">completed</span></td><td>완료된 작업</td><td>검증 통과 시</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>에이전트는 작업을 시작하기 전에 전체 계획을 수립하고, 각 단계를 순서대로 처리합니다. 작업이 완료될 때마다 상태를 업데이트하여 전체 진행 상황을 추적할 수 있습니다.</p>
+    <div class="hbox hbox-amber">
+      <h4>계획 갱신</h4>
+      <p>작업 진행 중 새로운 요구사항이 발견되거나 예상과 다른 상황이 발생하면, 에이전트는 <code>write_todos</code>를 다시 호출하여 계획을 동적으로 갱신합니다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 가상 파일시스템 접근 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <h2>가상 파일시스템 접근</h2>
+    </div>
+    <p>하네스는 에이전트에게 7가지 파일시스템 도구를 제공합니다. 이 도구들은 실제 파일시스템이 아닌 <strong>가상 파일시스템</strong> 위에서 동작하며, 안전성과 격리를 보장합니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>도구</th><th>기능</th><th>용도</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ls</code></td><td>디렉터리 내용 나열</td><td>프로젝트 구조 탐색</td></tr>
+          <tr><td><code>read_file</code></td><td>파일 내용 읽기</td><td>기존 코드 이해, 설정 확인</td></tr>
+          <tr><td><code>write_file</code></td><td>새 파일 생성 또는 덮어쓰기</td><td>새 모듈 생성</td></tr>
+          <tr><td><code>edit_file</code></td><td>기존 파일 부분 수정</td><td>버그 수정, 기능 추가</td></tr>
+          <tr><td><code>glob</code></td><td>패턴 기반 파일 검색</td><td>특정 확장자 파일 찾기</td></tr>
+          <tr><td><code>grep</code></td><td>내용 기반 파일 검색</td><td>심볼 참조, 사용 패턴 탐색</td></tr>
+          <tr><td><code>execute</code></td><td>셸 명령 실행</td><td>빌드, 테스트, 패키지 설치</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>가상 파일시스템은 에이전트의 변경사항을 격리하여, 실패 시 안전하게 롤백할 수 있게 합니다. 또한 동시에 여러 에이전트가 같은 프로젝트에서 작업할 때 충돌을 방지합니다.</p>
+  </section>
+
+  <!-- 4. 작업 위임 (Subagents) -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <h2>작업 위임 (Subagents)</h2>
+    </div>
+    <p>하네스의 서브에이전트 시스템은 세 가지 핵심 이점을 제공합니다.</p>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <div class="kp-body">
+        <h4>컨텍스트 격리</h4>
+        <p>각 서브에이전트는 독립적인 컨텍스트 윈도우에서 실행됩니다. 메인 에이전트의 컨텍스트를 소모하지 않으며, 서브에이전트 간에도 컨텍스트가 격리됩니다. 이를 통해 각 에이전트가 자신의 작업에만 집중할 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <div class="kp-body">
+        <h4>병렬 실행</h4>
+        <p>독립적인 작업은 여러 서브에이전트가 동시에 처리할 수 있습니다. 프론트엔드와 백엔드를 동시에 개발하거나, 여러 테스트를 병렬로 실행하는 등의 패턴이 가능합니다.</p>
+      </div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <div class="kp-body">
+        <h4>토큰 효율성</h4>
+        <p>서브에이전트에게는 해당 작업에 필요한 최소한의 컨텍스트만 전달합니다. 전체 프로젝트의 맥락을 모든 에이전트가 공유할 필요가 없으므로 토큰 사용량이 크게 감소합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 컨텍스트 관리 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <h2>컨텍스트 관리</h2>
+    </div>
+    <p>장기 실행 에이전트의 가장 큰 도전 중 하나는 <strong>컨텍스트 윈도우 관리</strong>입니다. 하네스는 세 가지 전략으로 이 문제를 해결합니다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">자동 요약</div>
+        <p>컨텍스트가 일정 크기를 초과하면, 이전 대화 내용을 자동으로 요약합니다. 핵심 결정사항과 중요한 맥락은 보존하면서 세부적인 대화 이력은 압축합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">오프로딩</div>
+        <p>현재 작업에 직접적으로 필요하지 않은 정보를 외부 저장소(파일, 데이터베이스)로 이동합니다. 필요할 때 다시 로드하는 방식으로 컨텍스트를 효율적으로 활용합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">장기 메모리</div>
+        <p>프로젝트 수준의 지속적인 정보(아키텍처 결정, 코딩 컨벤션, 과거 실패 경험)를 장기 메모리에 저장합니다. 새로운 세션이나 서브에이전트가 이 메모리를 참조할 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 코드 실행 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div>
+      <h2>코드 실행</h2>
+    </div>
+    <p>하네스는 에이전트가 작성한 코드를 <strong>샌드박스 환경</strong>에서 실행할 수 있게 합니다. 코드 실행 결과는 세 가지 채널로 반환됩니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>채널</th><th>설명</th><th>활용</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>stdout</code></td><td>표준 출력</td><td>실행 결과 확인, 로그 분석</td></tr>
+          <tr><td><code>stderr</code></td><td>표준 에러</td><td>오류 진단, 경고 확인</td></tr>
+          <tr><td><code>exit code</code></td><td>종료 코드</td><td>성공/실패 판단 (0=성공)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>샌드박스는 파일시스템 접근, 네트워크 접근, 시스템 호출을 제한하여 에이전트의 코드 실행이 호스트 시스템에 영향을 미치지 않도록 보장합니다. 에이전트는 실행 결과를 분석하여 코드를 수정하고 다시 실행하는 반복적 개발 루프를 수행합니다.</p>
+  </section>
+
+  <!-- 7. Human-in-the-Loop -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">7</div>
+      <h2>Human-in-the-Loop</h2>
+    </div>
+    <p>모든 작업을 완전 자율로 수행하는 것이 항상 바람직하지는 않습니다. 하네스는 <code>interrupt_on</code> 설정을 통해 사람의 승인이 필요한 지점을 정의할 수 있게 합니다.</p>
+    <div class="code-block">from langgraph.checkpoint.memory import MemorySaver
+
+# interrupt_on 설정으로 특정 도구 호출 전 중단
+graph = create_deep_agent(
+    model="claude-sonnet-4-20250514",
+    tools=[...],
+    interrupt_on=["write_file", "execute", "deploy"],
+    checkpointer=MemorySaver()
+)
+
+# 에이전트 실행
+result = graph.invoke({"messages": [("user", "API 서버를 구현해주세요")]})
+
+# 중단 지점에서 사람이 검토 후 승인
+graph.update_state(result.config, {"approved": True})</div>
+    <p>파일 쓰기, 코드 실행, 배포와 같은 위험도 높은 작업에서 자동으로 중단하고 사람의 검토를 요청합니다. 검토 후 승인하면 에이전트가 작업을 이어갑니다.</p>
+  </section>
+
+  <!-- 8. 스킬 및 메모리 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">8</div>
+      <h2>스킬 및 메모리</h2>
+    </div>
+    <p>하네스는 에이전트가 학습한 패턴과 지식을 재사용할 수 있도록 두 가지 메커니즘을 제공합니다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">SKILL.md</div>
+        <p>에이전트가 특정 작업을 수행하면서 습득한 패턴을 <code>SKILL.md</code> 파일에 기록합니다. "이 프로젝트에서 API 엔드포인트는 이런 패턴으로 작성한다", "테스트 시 이런 설정이 필요하다" 등의 실행 가능한 지식을 담습니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent4);">AGENTS.md</div>
+        <p>프로젝트 전체의 구조, 규칙, 에이전트별 역할과 제약을 정의합니다. 새로운 에이전트(또는 서브에이전트)가 프로젝트에 합류할 때 이 파일을 읽어 빠르게 맥락을 파악합니다.</p>
+      </div>
+    </div>
+    <p>SKILL.md는 <strong>실행 지식(procedural knowledge)</strong>에, AGENTS.md는 <strong>선언 지식(declarative knowledge)</strong>에 해당합니다. 두 파일이 함께 작동하여 에이전트의 효율성을 높입니다.</p>
+  </section>
+
+  <!-- 9. 요약 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">9</div>
+      <h2>요약 — 6대 핵심 역량</h2>
+    </div>
+    <p>LangChain Deep Agents 하네스의 6가지 핵심 역량을 종합하면, 장기 실행 에이전트가 복잡한 소프트웨어 개발 작업을 자율적으로 수행할 수 있는 완전한 인프라가 됩니다.</p>
+    <div class="card-grid">
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">계획</div>
+        <p>write_todos를 통한 구조화된 작업 분해와 진행 추적</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">파일시스템</div>
+        <p>7가지 도구를 통한 안전한 파일 조작과 탐색</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">위임</div>
+        <p>서브에이전트를 통한 병렬 실행과 컨텍스트 격리</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">컨텍스트</div>
+        <p>자동 요약, 오프로딩, 장기 메모리로 효율적 관리</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">실행</div>
+        <p>샌드박스 환경에서 안전한 코드 실행과 결과 분석</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent4);">
+        <div class="card-label" style="color:var(--accent4);">사람 참여</div>
+        <p>interrupt_on 설정으로 위험 작업 시 사람 검토 요청</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_openai.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">OpenAI — 하네스 엔지니어링</div></div></a>
+    <a class="nav-btn nav-next" href="article_toss.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">Toss — Harness로 조직 생산성 높이기</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

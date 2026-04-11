@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain — 하네스 엔지니어링으로 Deep Agents 개선하기</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">LangChain — Deep Agents 개선</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(245,158,11,0.15); color:var(--accent4);">LANGCHAIN</span>
+  <h1 class="ah-title">하네스 엔지니어링으로 Deep Agents 개선하기</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">Improving Deep Agents with Harness Engineering</p>
+  <p class="ah-meta">LangChain 팀 &nbsp;|&nbsp; 2026.02.17 &nbsp;|&nbsp; <a href="https://blog.langchain.com/improving-deep-agents-with-harness-engineering/" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 핵심 결과 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <h2>핵심 결과 — 모델은 그대로, 하네스만 고쳐서 Top 30 → Top 5</h2>
+    </div>
+    <p>모델은 <strong>GPT-5.2-Codex 그대로</strong> 두고 시스템 하네스만 수정했을 뿐인데, Terminal Bench 2.0 성적이 극적으로 변했다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>지표</th><th>변화</th></tr></thead>
+        <tbody>
+          <tr><td>순위</td><td>30위 → <strong>5위</strong></td></tr>
+          <tr><td>점수</td><td>52.8% → <strong>66.5%</strong></td></tr>
+          <tr><td>상승폭</td><td><strong>+13.7점</strong></td></tr>
+          <tr><td>모델 변경</td><td>없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <blockquote>동일 모델, 더 나은 하네스 = 완전히 다른 에이전트.</blockquote>
+  </section>
+
+  <!-- 2. 목표 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <h2>하네스 엔지니어링의 목표</h2>
+    </div>
+    <p>하네스 엔지니어링은 "모델 주변에 도구를 둘러 <strong>작업 성능, 토큰 효율성, 지연시간</strong> 같은 목표를 최적화하는 것"이다. 블랙박스 모델이라도 <strong>트레이스(텍스트 입출력)를 분석</strong>하면 실패 패턴을 식별할 수 있다.</p>
+  </section>
+
+  <!-- 3. 실험 셋업 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <h2>실험 셋업</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>구성</th><th>도구</th></tr></thead>
+        <tbody>
+          <tr><td>벤치마크</td><td>Terminal Bench 2.0 (ML·디버깅·생물학 등 89개 태스크)</td></tr>
+          <tr><td>오케스트레이션</td><td>Harbor 프레임워크</td></tr>
+          <tr><td>샌드박스</td><td>Daytona</td></tr>
+          <tr><td>관측</td><td>LangSmith (지연시간, 토큰, 비용 추적)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 3대 조정 노브 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <h2>하네스의 3대 조정 노브</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">시스템 프롬프트</div><p>모델의 기본 행동·태도를 설계. 가장 먼저 바꿔야 할 레버.</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">도구 (Tools)</div><p>도구 집합, 설명, 체이닝 패턴, disambiguation.</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">미들웨어</div><p>모델·도구 호출 주변의 훅으로 결정론적 제어 주입.</p></div>
+    </div>
+  </section>
+
+  <!-- 5. Trace Analyzer -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <h2>Trace Analyzer Skill — 자동화된 피드백 루프</h2>
+    </div>
+    <p>트레이스 분석은 사람이 하나씩 뜯어보면 시간이 많이 든다. 팀은 이를 스킬로 자동화했다.</p>
+    <ul>
+      <li>LangSmith에서 실험 트레이스 수집</li>
+      <li><strong>병렬 오류 분석 에이전트</strong>를 스폰</li>
+      <li>발견 사항을 종합하고 개선안 제안</li>
+      <li>ML의 부스팅(boosting) 기법과 유사한 구조</li>
+    </ul>
+  </section>
+
+  <!-- 6. Build & Self-Verify -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div>
+      <h2>Build & Self-Verify Loop</h2>
+    </div>
+    <p>가장 뚜렷한 실패 패턴: 에이전트가 자기 코드를 리뷰하고 "충분하다"고 판단해 <strong>테스트 없이 종료</strong>한다.</p>
+    <h3>4단계 구조화 워크플로우</h3>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <div class="kp-body"><h4>Planning & Discovery</h4><p>태스크 이해, 환경 탐색, 계획 수립</p></div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <div class="kp-body"><h4>Build</h4><p>테스트를 함께 포함한 구현</p></div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <div class="kp-body"><h4>Verify</h4><p>태스크 명세 대비 검증. <code>PreCompletionChecklistMiddleware</code>가 완료 직전 리마인더</p></div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <div class="kp-body"><h4>Fix</h4><p>오류 분석과 재시도</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Environment Context -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">7</div>
+      <h2>환경 컨텍스트 강화</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>개선</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>Directory Context</td><td><code>LocalContextMiddleware</code>가 파일 구조 매핑, Python 설치 탐색</td></tr>
+          <tr><td>Testable Code Standards</td><td>코드가 <strong>프로그래밍 방식 테스트</strong>를 만족해야 함을 프롬프트에 명시</td></tr>
+          <tr><td>Time Budgeting</td><td>시간 제약 경고로 타임아웃 실패 방지</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8. Loop Detection -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">8</div>
+      <h2>Loop Detection — Doom Loop 방지</h2>
+    </div>
+    <p><code>LoopDetectionMiddleware</code>는 파일별 편집 횟수를 추적하고, N회 반복 후 <strong>접근법 재고</strong>를 제안한다. 동일 변형을 10회 이상 반복 적용하는 "doom loop"을 끊어낸다.</p>
+    <div class="hbox hbox-amber">
+      <h4>왜 중요한가</h4>
+      <p>에이전트는 같은 전략을 고집하는 경향이 강하다. 하네스가 외부에서 "방법을 바꿔야 한다"는 신호를 주지 않으면 토큰만 소모하고 실패로 끝난다.</p>
+    </div>
+  </section>
+
+  <!-- 9. Reasoning Sandwich -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">9</div>
+      <h2>Reasoning Sandwich — 추론 예산 배분</h2>
+    </div>
+    <p>GPT-5.2-Codex는 low/medium/high/xhigh 4단계 추론 모드를 제공한다. 팀이 찾은 최적 배치:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>단계</th><th>추론 레벨</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>Planning</td><td><strong>xhigh</strong></td><td>복잡한 태스크 이해</td></tr>
+          <tr><td>Implementation</td><td>high</td><td>구현 효율</td></tr>
+          <tr><td>Verification</td><td><strong>xhigh</strong></td><td>철저한 검증</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>결과 비교</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>전략</th><th>점수</th></tr></thead>
+        <tbody>
+          <tr><td>xhigh only</td><td>53.9%</td></tr>
+          <tr><td>high only</td><td>63.6%</td></tr>
+          <tr><td><strong>Hybrid (sandwich)</strong></td><td><strong>66.5%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10. 원칙 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">10</div>
+      <h2>5대 원칙</h2>
+    </div>
+    <ol>
+      <li><strong>컨텍스트 엔지니어링</strong>은 낯선 환경에서 에이전트의 오류 표면을 줄인다</li>
+      <li>모델은 본능적으로 <strong>첫 해답을 선호</strong>한다 — 명시적 검증 프롬프트가 필수</li>
+      <li>트레이스는 에이전트 <strong>자기 평가의 피드백 시그널</strong></li>
+      <li>현 모델의 한계는 <strong>설계된 가드레일</strong>로 메워야 하고, 모델이 발전하면 일부는 불필요해질 것</li>
+      <li>모델마다 하네스 튜닝은 <strong>다르다</strong> — Codex용과 Claude용은 서로 다른 반복을 요구</li>
+    </ol>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_lc_anatomy.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">하네스의 해부학</div></div></a>
+    <a class="nav-btn nav-next" href="article_lc_evals.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">Deep Agents Eval 구축</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

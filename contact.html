@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get in Touch — Harness Engineering Guide</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .form-wrap { max-width:640px; margin:40px auto 80px; }
+  .form-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:32px 36px; }
+  .form-card h2 { font-size:22px; font-weight:800; margin-bottom:8px; }
+  .form-card .lede { font-size:14px; color:var(--text-dim); line-height:1.7; margin-bottom:24px; }
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:13px; font-weight:700; color:var(--text); margin-bottom:6px; letter-spacing:0.02em; }
+  .field input, .field textarea {
+    width:100%; box-sizing:border-box;
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    padding:12px 14px; font-size:14px; color:var(--text);
+    font-family:inherit; line-height:1.6;
+    transition:border-color 0.15s ease;
+  }
+  .field input:focus, .field textarea:focus {
+    outline:none; border-color:var(--accent3);
+  }
+  .field textarea { min-height:140px; resize:vertical; }
+  .submit-btn {
+    width:100%; padding:14px 18px;
+    background:var(--accent3); color:#0f1117;
+    border:none; border-radius:10px;
+    font-size:15px; font-weight:800; cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  .submit-btn:hover { opacity:0.85; }
+  .submit-btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .thanks-card {
+    display:none;
+    background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent3);
+    border-radius:14px; padding:32px 36px; text-align:center;
+  }
+  .thanks-card h2 { font-size:22px; font-weight:800; color:var(--accent3); margin-bottom:10px; }
+  .thanks-card p { font-size:14.5px; color:var(--text-dim); line-height:1.75; }
+  .error-msg { display:none; color:#f87171; font-size:13px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">&larr; 통합 가이드</a>
+    <span class="topbar-title">Get in Touch</span>
+  </div>
+</nav>
+
+<div class="form-wrap">
+  <div class="form-card" id="formCard">
+    <h2>Get in Touch</h2>
+    <p class="lede">읽으신 내용에 대한 의견, 질문, 협업 제안 등 무엇이든 남겨 주세요. 곧 답변드리겠습니다.</p>
+
+    <form id="contactForm" action="https://formsubmit.co/el/xerugi" method="POST">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_subject" value="[Harness Guide] 새 메시지">
+      <input type="text" name="_honey" style="display:none">
+
+      <div class="field">
+        <label for="name">이름</label>
+        <input id="name" type="text" name="name" required autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label for="email">이메일</label>
+        <input id="email" type="email" name="email" required autocomplete="email">
+      </div>
+
+      <div class="field">
+        <label for="message">메시지</label>
+        <textarea id="message" name="message" required></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">전송</button>
+      <div class="error-msg" id="errorMsg">전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.</div>
+    </form>
+  </div>
+
+  <div class="thanks-card" id="thanksCard">
+    <h2>감사합니다</h2>
+    <p>메시지가 잘 전달되었습니다. 곧 답변드리겠습니다.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var form = document.getElementById('contactForm');
+  var formCard = document.getElementById('formCard');
+  var thanksCard = document.getElementById('thanksCard');
+  var btn = document.getElementById('submitBtn');
+  var err = document.getElementById('errorMsg');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = '전송 중...';
+    err.style.display = 'none';
+
+    var data = new FormData(form);
+    fetch(form.action, {
+      method: 'POST',
+      body: data,
+      headers: { 'Accept': 'application/json' }
+    }).then(function(res){
+      if (res.ok) {
+        formCard.style.display = 'none';
+        thanksCard.style.display = 'block';
+      } else {
+        throw new Error('submit failed');
+      }
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = '전송';
+      err.style.display = 'block';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain — 미들웨어로 에이전트 하네스 커스터마이징하기</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">LangChain — Agent Middleware</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(245,158,11,0.15); color:var(--accent4);">LANGCHAIN</span>
+  <h1 class="ah-title">미들웨어로 에이전트 하네스 커스터마이징하기</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">How Middleware Lets You Customize Your Agent Harness</p>
+  <p class="ah-meta">Sydney Runkle, LangChain &nbsp;|&nbsp; 2026.03.26 &nbsp;|&nbsp; <a href="https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 개요 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <h2>개요 — 애플리케이션 전용 하네스의 조립법</h2>
+    </div>
+    <p>에이전트 하네스는 언어 모델을 환경에 연결해 실제 행동을 수행할 수 있게 한다. 본 글은 <strong>Agent Middleware</strong>를 LangChain과 Deep Agents 기반 위에서 <strong>애플리케이션 전용 하네스</strong>를 조립하는 수단으로 제시한다.</p>
+  </section>
+
+  <!-- 2. 에이전트 하네스란 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <h2>에이전트 하네스란</h2>
+    </div>
+    <p>에이전트는 모델을 <strong>환경, 데이터, 메모리, 도구</strong>에 연결하는 시스템이다. 핵심 메커니즘은 단순하다:</p>
+    <blockquote>"LLM이 루프 안에서 돌며 도구를 호출한다."</blockquote>
+    <p>LangChain의 <code>create_agent</code>는 이 기본 루프를 추상화한다.</p>
+  </section>
+
+  <!-- 3. 왜 커스터마이징 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <h2>왜 커스터마이징이 필요한가</h2>
+    </div>
+    <p>시스템 프롬프트와 도구 추가 같은 단순 커스터마이징은 쉽다. 하지만 <strong>루프의 핵심을 수정</strong>해야 할 일이 생긴다:</p>
+    <ul>
+      <li>모델 실행 <strong>전</strong>에 특정 단계를 돌리기</li>
+      <li>도구 출력이 특정 조건을 만족하는지 <strong>검사</strong>하기</li>
+      <li>런타임에 도구·모델·프롬프트를 <strong>교체</strong>하기</li>
+    </ul>
+  </section>
+
+  <!-- 4. 6대 훅 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <h2>Agent Middleware — 루프의 6대 훅</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>훅</th><th>타이밍</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td><code>before_agent</code></td><td>최초 호출 시</td><td>메모리 로드, 입력 검증</td></tr>
+          <tr><td><code>before_model</code></td><td>모델 실행 직전</td><td>히스토리 트리밍, PII 탐지</td></tr>
+          <tr><td><code>wrap_model_call</code></td><td>모델 호출 감싸기</td><td>캐싱, 재시도, 동적 도구 변경</td></tr>
+          <tr><td><code>wrap_tool_call</code></td><td>도구 실행 감싸기</td><td>컨텍스트 주입, 도구 게이팅</td></tr>
+          <tr><td><code>after_model</code></td><td>응답 후 · 실행 전</td><td><strong>human-in-the-loop</strong>에 최적</td></tr>
+          <tr><td><code>after_agent</code></td><td>완료 시</td><td>결과 저장, 알림, 정리</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>미들웨어 컴포넌트는 <strong>조립 가능(composable)</strong>하며 서로 섞어 쓸 수 있다.</p>
+  </section>
+
+  <!-- 5. 활용 사례 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <h2>주요 활용 사례</h2>
+    </div>
+
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <div class="kp-body"><h4>비즈니스 로직 & 컴플라이언스</h4><p>PII 마스킹, 콘텐츠 조정처럼 <strong>결정론적 정책</strong>이 필요한 영역은 프롬프트 엔지니어링만으로 부족하다. <code>PIIMiddleware</code>는 모델 입력·출력·도구 출력에서 PII를 마스킹/리댁션/해시 처리한다.</p></div>
+    </div>
+
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <div class="kp-body"><h4>Dynamic Agent Control</h4><p>상태에 따라 도구 주입, 태스크 중간 모델 교체, 시스템 프롬프트 갱신. <code>LLMToolSelectorMiddleware</code>는 빠른 LLM으로 레지스트리에서 관련 도구만 식별해 <strong>컨텍스트 팽창을 최소화</strong>한다.</p></div>
+    </div>
+
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <div class="kp-body"><h4>Context Management</h4><p><code>SummarizationMiddleware</code>는 토큰 임계치 초과 시 메시지 히스토리를 요약하고, 장황한 도구 입출력은 <strong>파일시스템으로 오프로드</strong>한다.</p></div>
+    </div>
+
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <div class="kp-body"><h4>Production Readiness</h4><p>재시도 로직, 모델 폴백, human-in-the-loop 인터럽트. <code>ModelRetryMiddleware</code>는 재시도 횟수, backoff 계수, 초기 지연 등 설정 가능한 래퍼를 제공한다.</p></div>
+    </div>
+
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <div class="kp-body"><h4>Toolsets</h4><p><code>ShellToolMiddleware</code>는 셸 리소스를 초기화·정리하고, 모델 도구에 shell을 추가한다.</p></div>
+    </div>
+  </section>
+
+  <!-- 6. Deep Agents 케이스 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div>
+      <h2>Deep Agents — 의견 있는 미들웨어 스택</h2>
+    </div>
+    <p>Deep Agents는 <code>create_agent</code> 위에 opinionated 미들웨어 스택을 얹어 만들었다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>미들웨어</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td><code>FilesystemMiddleware</code></td><td>파일 기반 컨텍스트 관리와 장기 메모리</td></tr>
+          <tr><td><code>SubagentMiddleware</code></td><td>컨텍스트 격리된 서브에이전트</td></tr>
+          <tr><td><code>SummarizationMiddleware</code></td><td>장기 실행 태스크의 컨텍스트 오버플로 관리</td></tr>
+          <tr><td><code>SkillsMiddleware</code></td><td>점진적 능력 공개(progressive disclosure)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>사용자는 추가 미들웨어를 꽂아 Deep Agents를 원하는 형태로 확장한다.</p>
+  </section>
+
+  <!-- 7. 전략적 관점 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">7</div>
+      <h2>왜 미들웨어가 오래 살아남는가</h2>
+    </div>
+    <p>모델이 발전하면 일부 미들웨어 기능(요약, 도구 선택, 출력 트리밍)은 <strong>모델 내부로 흡수</strong>될 가능성이 있다. 하지만 다음은 <strong>하네스 레벨</strong>에 계속 남을 수밖에 없다:</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">결정론적 정책</div><p>PII·컴플라이언스·감사 가능한 로그처럼 확률적 생성으로는 보장 못 하는 것들</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">프로덕션 가드레일</div><p>재시도, 폴백, 인터럽트 같은 운영 품질</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">비즈니스 로직</div><p>도메인별 규칙, 승인 플로우, 워크플로우 전파</p></div>
+    </div>
+    <p style="margin-top:14px;">미들웨어는 이런 영속적 요구에 <strong>가장 깨끗한 추상화</strong>를 제공한다.</p>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_lc_evals.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">Deep Agents Eval 구축</div></div></a>
+    <a class="nav-btn nav-next" href="article_lc_better_harness.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">Better Harness 레시피</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

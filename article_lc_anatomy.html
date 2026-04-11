@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain — 에이전트 하네스의 해부학</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">LangChain — 하네스의 해부학</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(245,158,11,0.15); color:var(--accent4);">LANGCHAIN</span>
+  <h1 class="ah-title">에이전트 하네스의 해부학</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">The Anatomy of an Agent Harness</p>
+  <p class="ah-meta">Vivek Trivedy, LangChain &nbsp;|&nbsp; 2026.03.10 &nbsp;|&nbsp; <a href="https://blog.langchain.com/the-anatomy-of-an-agent-harness/" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 핵심 명제 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <h2>핵심 명제 — Agent = Model + Harness</h2>
+    </div>
+    <p>하네스(Harness)는 <strong>모델 그 자체가 아닌 모든 코드, 설정, 실행 로직</strong>이다. 모델의 능력만 볼 게 아니라, 주변 인프라가 어떻게 원시 LLM을 "실제로 일을 해내는 시스템"으로 변환하는지가 이 글의 초점이다.</p>
+    <blockquote>
+      "모델은 지능을 담고 있고, 하네스는 그 지능을 유용하게 만드는 시스템이다."
+      <span class="src">&mdash; Vivek Trivedy</span>
+    </blockquote>
+    <h3>하네스의 구성 요소</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">시스템 프롬프트</div><p>모델의 기본 행동 규칙과 페르소나 정의</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">도구 · 스킬 · MCP</div><p>외부 세계와 상호작용하는 인터페이스와 설명</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">번들 인프라</div><p>파일시스템, 샌드박스, 브라우저</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">오케스트레이션</div><p>서브에이전트 스폰, 핸드오프, 모델 라우팅</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">훅 · 미들웨어</div><p>결정론적 실행을 위한 제어 지점</p></div>
+    </div>
+  </section>
+
+  <!-- 2. 모델의 한계 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <h2>왜 하네스가 필요한가 — 모델의 한계</h2>
+    </div>
+    <p>원시 LLM은 텍스트를 입력받아 출력하는 함수에 불과하다. 본질적으로 <strong>네 가지 일을 할 수 없다</strong>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>한계</th><th>하네스의 대응</th></tr></thead>
+        <tbody>
+          <tr><td>세션 간 지속 가능한 <strong>상태 유지</strong> 불가</td><td>파일시스템, 메모리, 체크포인터</td></tr>
+          <tr><td><strong>코드 실행</strong> 불가</td><td>샌드박스, bash, Python REPL</td></tr>
+          <tr><td><strong>실시간 지식</strong> 접근 불가</td><td>웹 검색, MCP, Context7</td></tr>
+          <tr><td><strong>환경 셋업</strong>·패키지 설치 불가</td><td>Daytona 같은 사전 구성된 샌드박스</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. 파일시스템 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <h2>파일시스템 — 지속 저장소이자 컨텍스트 관리 수단</h2>
+    </div>
+    <p>파일시스템은 하네스의 가장 근본적인 프리미티브 중 하나다.</p>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <div class="kp-body"><h4>작업 공간</h4><p>데이터·코드·문서를 읽고 쓰는 워크스페이스 역할. 에이전트는 자신의 상태를 파일에 기록하며 점진적으로 작업을 진행한다.</p></div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <div class="kp-body"><h4>컨텍스트 윈도우 우회</h4><p>장기 출력을 파일로 오프로드하면 컨텍스트 한계를 넘어선 작업을 이어갈 수 있다. "기억 없이 출근하는 교대 근무 엔지니어" 문제의 핵심 해법.</p></div>
+    </div>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <div class="kp-body"><h4>협업 표면</h4><p>여러 에이전트와 사람이 같은 파일을 공유하며 비동기로 협업. Git 연계로 버전 관리와 실험 브랜칭이 가능해진다.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Bash + Code -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <h2>Bash + Code — 범용 도구 전략</h2>
+    </div>
+    <p>사전에 정의된 도구 집합에 에이전트를 가두는 대신, <strong>bash 같은 범용 도구</strong>를 쥐어주는 전략이 점점 유효해지고 있다. 에이전트는 스스로 필요한 코드를 생성해 문제를 해결한다.</p>
+    <div class="hbox hbox-amber">
+      <h4>왜 범용이 이기는가</h4>
+      <p>도구 설계자는 미래의 모든 활용 케이스를 예측할 수 없다. 범용 실행 환경을 주면 에이전트는 설계자의 상상을 뛰어넘는 조합을 만들어낸다.</p>
+    </div>
+  </section>
+
+  <!-- 5. 샌드박스 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <h2>샌드박스 — 실행과 검증</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>제공 기능</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td>안전한 실행 환경</td><td>로컬 시스템과 완전 분리, 에이전트 실수가 호스트에 영향 없음</td></tr>
+          <tr><td>확장성</td><td>온디맨드 생성으로 작업별 독립 환경 확보</td></tr>
+          <tr><td>보안</td><td>명령어 화이트리스트, 네트워크 격리</td></tr>
+          <tr><td>사전 구성 도구</td><td>언어 런타임, 패키지, CLI, 브라우저 포함</td></tr>
+          <tr><td>관찰 메커니즘</td><td>로그, 스크린샷, 테스트 러너로 결과 검증</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 메모리 & 지속 학습 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div>
+      <h2>메모리와 검색 — 지속적 학습</h2>
+    </div>
+    <p>에이전트의 지식은 파일시스템에 표준화된 형식으로 저장된다. 가장 일반적인 패턴은 <code>AGENTS.md</code> 파일이다.</p>
+    <ul>
+      <li>시작 시점에 <code>AGENTS.md</code>가 자동으로 컨텍스트에 주입된다</li>
+      <li>웹 검색과 Context7 같은 MCP가 <strong>사후훈련(post-training) 지식</strong>을 보충한다</li>
+      <li>세션을 넘나들며 지식이 누적되는 <strong>피드백 루프</strong>가 형성된다</li>
+    </ul>
+  </section>
+
+  <!-- 7. Context Rot -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">7</div>
+      <h2>Context Rot과 싸우기</h2>
+    </div>
+    <p>컨텍스트 윈도우가 차오를수록 성능이 저하되는 현상을 <strong>Context Rot</strong>이라 부른다. 하네스는 세 가지 방식으로 대응한다.</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">Compaction</div><p>한계 임박 시 기존 컨텍스트를 지능적으로 요약·오프로드하여 여유 공간 확보</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">Tool Call Offloading</div><p>시끄러운 도구 출력의 head/tail 토큰만 남기고 전체는 파일시스템에 저장</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">Progressive Disclosure</div><p>스킬과 도구를 점진적으로 공개해 초기 성능 저하를 방지</p></div>
+    </div>
+  </section>
+
+  <!-- 8. 장기 실행 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">8</div>
+      <h2>장기 자율 실행 — Ralph Loop와 자기 검증</h2>
+    </div>
+    <p><strong>Ralph Loop</strong>는 모델이 종료를 시도할 때 이를 가로채, 원본 프롬프트를 깨끗한 컨텍스트에 재주입해 완료까지 강제로 밀어붙이는 하네스 패턴이다.</p>
+    <p><strong>Planning & Self-Verification</strong>:</p>
+    <ul>
+      <li>모델이 목표를 단계로 분해</li>
+      <li>하네스가 plan 파일 참조 리마인더를 주입</li>
+      <li>사전 정의 테스트나 독립 평가를 실행해 <strong>자기 검증</strong></li>
+      <li>결과를 피드백 루프에 물려 해답을 테스트 결과에 정박시킴</li>
+    </ul>
+  </section>
+
+  <!-- 9. 모델-하네스 공진화 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">9</div>
+      <h2>모델-하네스 공진화</h2>
+    </div>
+    <p>하네스가 학습 루프에 포함된 채 훈련된 모델은 <strong>특정 하네스 기능에 최적화</strong>된다. 부작용:</p>
+    <div class="hbox hbox-amber">
+      <ul>
+        <li>도구 로직을 바꾸면 모델 성능이 오히려 나빠진다</li>
+        <li>Codex의 <code>apply_patch</code> 툴 로직은 과적합의 대표 사례</li>
+        <li>Claude Opus 4.6은 Terminal Bench 2.0의 표준 하네스에서 Claude Code 대비 훨씬 낮은 점수</li>
+        <li>LangChain은 <strong>하네스 최적화만으로</strong> 자사 코딩 에이전트를 Top 30 → Top 5로 끌어올렸다</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10. 미래 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">10</div>
+      <h2>하네스 엔지니어링의 미래</h2>
+    </div>
+    <ol>
+      <li>공유 코드베이스 위에서 <strong>수백 개의 병렬 에이전트</strong> 오케스트레이션</li>
+      <li>에이전트가 <strong>자신의 실행 트레이스를 분석</strong>해 하네스 레벨 실패 패턴 발견·수정</li>
+      <li>사전 설정이 아닌 <strong>태스크 시점 동적 도구·컨텍스트 조립</strong>(just-in-time)</li>
+    </ol>
+    <p style="margin-top:14px;">결론은 단순하다 — <strong>에이전트의 유용성은 결국 하네스가 결정한다.</strong></p>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="harness_engineering_guide.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">통합 가이드로</div></div></a>
+    <a class="nav-btn nav-next" href="article_lc_improving.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">Deep Agents 하네스 개선</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

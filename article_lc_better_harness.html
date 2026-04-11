@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain — Better Harness: Eval로 하네스를 힐 클라이밍하는 레시피</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">LangChain — Better Harness</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(245,158,11,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(245,158,11,0.15); color:var(--accent4);">LANGCHAIN</span>
+  <h1 class="ah-title">Better Harness: Eval로 하네스를 힐 클라이밍하는 레시피</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">Better Harness: A Recipe for Harness Hill-Climbing with Evals</p>
+  <p class="ah-meta">Vivek Trivedy, LangChain &nbsp;|&nbsp; 2026.04.08 &nbsp;|&nbsp; <a href="https://blog.langchain.com/better-harness-a-recipe-for-harness-hill-climbing-with-evals/" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. TL;DR -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div>
+      <h2>TL;DR — 하네스 자율 개선의 레시피</h2>
+    </div>
+    <p>더 좋은 에이전트는 <strong>더 좋은 하네스</strong>에서 나온다. 하네스를 <strong>자율적으로 개선</strong>하려면 최적화의 학습 신호가 필요하다. <strong>Better-Harness</strong> 시스템은 eval을 학습 신호로 쓰되, <strong>과적합 대신 일반화</strong>를 촉진하는 설계 선택을 결합한다.</p>
+  </section>
+
+  <!-- 2. Eval = 훈련 데이터 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div>
+      <h2>Eval은 에이전트의 "훈련 데이터"다</h2>
+    </div>
+    <p>머신러닝에서 훈련 데이터가 그래디언트를 통해 모델 학습을 이끌듯, 에이전트도 유사한 학습 루프의 이득을 본다.</p>
+    <blockquote>
+      "Eval은 우리가 프로덕션에서 에이전트가 보이길 원하는 행동을 인코딩한다."
+    </blockquote>
+    <p>선행 연구: <strong>Meta-Harness</strong> (Stanford), <strong>Auto-Harness</strong> (DeepMind).</p>
+    <h3>Better-Harness 프레임워크 — 4단계</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">1. Data Sourcing</div><p>수제, 프로덕션 트레이스, 외부, 태그</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">2. Experiment Design</div><p>Optimization·Holdout 분할</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">3. Optimization</div><p>단일 변경으로 반복</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">4. Review</div><p>사람 리뷰와 수락</p></div>
+    </div>
+  </section>
+
+  <!-- 3. Eval 소싱 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div>
+      <h2>좋은 Eval을 어떻게 모으나 — 4가지 방법</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>방법</th><th>특징</th></tr></thead>
+        <tbody>
+          <tr><td><strong>수제 (Hand-curated)</strong></td><td>팀이 직접 작성, 가치 크지만 확장성 낮음</td></tr>
+          <tr><td><strong>프로덕션 트레이스</strong></td><td>실패를 그대로 eval로 전환, 고처리량 레버리지</td></tr>
+          <tr><td><strong>외부 데이터셋</strong></td><td>기존 데이터셋을 큐레이션해 기대 행동과 정렬</td></tr>
+          <tr><td><strong>태깅 시스템</strong></td><td>행동 카테고리로 태그, 부분 실행으로 계산 비용 절감</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 일반화 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div>
+      <h2>일반화되는 시스템 만들기</h2>
+    </div>
+    <blockquote>
+      "Quality &gt; quantity. 소수의 잘 태깅된 eval이 시끄러운 수천 개의 eval보다 낫다."
+    </blockquote>
+    <h3>Agent Overfitting 문제</h3>
+    <p>에이전트는 <strong>reward hack</strong>을 학습해서, 진짜 일반화가 아니라 <strong>가시적 eval에 구조를 맞추는</strong> 쪽으로 빠질 수 있다.</p>
+    <h3>완화 전략</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">Holdout 세트</div><p>한 번도 보지 못한 예제 — 일반화의 대리 지표</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">사람 리뷰</div><p>점수로는 잡히지 않는 원치 않는 행동 식별</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">반자동화</div><p>스코어 향상과 프로덕션 가드 사이 균형</p></div>
+    </div>
+  </section>
+
+  <!-- 5. 6단계 레시피 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div>
+      <h2>Better-Harness 레시피 — 6단계</h2>
+    </div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">1</div><div class="kp-body"><h4>Eval 소싱 & 태깅</h4><p>수제 + 프로덕션 트레이스 + 외부 데이터셋을 섞는다. 포화된 eval은 주기적으로 청소.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">2</div><div class="kp-body"><h4>Optimization / Holdout 분할</h4><p>프로덕션 분포를 거울처럼 반영하고 과적합을 막는다.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">3</div><div class="kp-body"><h4>베이스라인 실행</h4><p>수정 전에 두 세트에서 성능 기준선을 측정.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">4</div><div class="kp-body"><h4>최적화 (반복)</h4><p>트레이스에서 실패 진단 → <strong>단일·표적화된 변경</strong>으로 실험 → 혼선 방지.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">5</div><div class="kp-body"><h4>검증</h4><p>개선이 기존 통과 케이스에 <strong>회귀</strong>를 일으키지 않는지 확인.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div><div class="kp-body"><h4>사람 리뷰</h4><p>수동 점검으로 과적합 패턴과 토큰 낭비를 잡는다.</p></div></div>
+  </section>
+
+  <!-- 6. 변경 예시 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">6</div>
+      <h2>하네스 변경의 실제 예시</h2>
+    </div>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent4);">프롬프트·지시문 업데이트</div><p>가장 흔한 변경. 도구 오해나 부적절한 호출을 교정.</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent4);">도구 수정</div><p>신규 도구 추가, 설명 업데이트, 사용 예시, <strong>disambiguation</strong>, 체이닝 지침 개선.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. 결과 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">7</div>
+      <h2>결과 — Claude Sonnet 4.6 vs. GLM-5</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>모델</th><th>단계</th><th>Opt Tool Use</th><th>Opt Followup</th><th>Holdout Tool Use</th><th>Holdout Followup</th></tr></thead>
+        <tbody>
+          <tr><td>Claude-sonnet-4-6</td><td>Before</td><td>1/2</td><td>0/3</td><td>7/8</td><td>2/6</td></tr>
+          <tr><td>Claude-sonnet-4-6</td><td><strong>After</strong></td><td><strong>2/2</strong></td><td><strong>2/3</strong></td><td>7/8</td><td><strong>6/6</strong></td></tr>
+          <tr><td>GLM-5 (baseten)</td><td>Before</td><td>0/2</td><td>0/3</td><td>6/8</td><td>1/6</td></tr>
+          <tr><td>GLM-5 (baseten)</td><td><strong>After</strong></td><td><strong>2/2</strong></td><td><strong>3/3</strong></td><td><strong>7/8</strong></td><td><strong>6/6</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>두 모델 모두 <strong>한 번도 보지 못한 홀드아웃 예제</strong>에 대해 거의 완전한 일반화를 달성했다.</p>
+  </section>
+
+  <!-- 8. 최적화 루프 발견 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">8</div>
+      <h2>최적화 루프가 발견한 공통 개선</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>변경</th><th>지시문</th><th>효과</th></tr></thead>
+        <tbody>
+          <tr><td>합리적 기본값 사용</td><td>"요청이 명확히 암시하면 합리적 기본값을 사용하라"</td><td>사소한 세부 누락에 에이전트가 멈추는 현상 감소</td></tr>
+          <tr><td>이미 고정된 제약 존중</td><td>"사용자가 이미 제공한 정보를 다시 묻지 말라"</td><td>중복 스케줄링 질문 제거</td></tr>
+          <tr><td>행동 전 탐색 경계화</td><td>"충분한 정보를 얻었으면 거의 중복인 검색을 반복하지 말라"</td><td>검색→전달 신뢰도 향상</td></tr>
+          <tr><td>도메인 정의 질문 먼저</td><td>"구현 질문 전에 도메인 정의 질문을 먼저 하라"</td><td>첫 followup의 관련성 향상</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 9. 유지보수 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">9</div>
+      <h2>Eval 유지보수와 회귀</h2>
+    </div>
+    <p><strong>회귀 방어</strong>: 통과된 eval은 TDD의 테스트처럼 <strong>회귀 테스트</strong> 역할을 한다.</p>
+    <div class="hbox hbox-amber">
+      <h4>봄맞이 청소(Spring Cleaning)</h4>
+      <p>eval 스위트에도 주기적 정리가 필요하다. 모델 능력이 진화하거나 행동 요구가 바뀌면, 여전히 유용한지 재평가해야 한다.</p>
+    </div>
+  </section>
+
+  <!-- 10. 향후 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15); color:var(--accent4);">10</div>
+      <h2>향후 방향 — 자동 오류 검출</h2>
+    </div>
+    <p>트레이스를 조밀한 피드백 신호로 활용하는 미래:</p>
+    <ul>
+      <li>프로덕션에서 <strong>자동 오류 분류·클러스터링</strong></li>
+      <li>프로덕션 트레이스(특히 <strong>사용자 교정</strong>)에서 eval 생성</li>
+      <li>하네스 버전 간 <strong>트레이스 side-by-side 비교</strong></li>
+    </ul>
+    <p>모든 에이전트 런을 LangSmith에 완전한 트레이스로 로깅해, 최적화 루프·회귀 탐지·eval 마이닝에 동일 인프라를 재활용한다.</p>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_lc_middleware.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">Agent Middleware</div></div></a>
+    <a class="nav-btn nav-next" href="harness_engineering_guide.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">통합 가이드로</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

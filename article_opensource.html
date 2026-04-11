@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오픈소스 — 하네스를 쉽게 만들 수 있게 해주는 생태계</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .article-section table a,
+  .article-section p a,
+  .article-section li a { color: var(--accent3); text-decoration: none; border-bottom: 1px dotted rgba(52,211,153,0.4); }
+  .article-section table a:hover,
+  .article-section p a:hover,
+  .article-section li a:hover { border-bottom-color: var(--accent3); }
+</style>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">Open Source — 하네스 생태계</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(52,211,153,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(52,211,153,0.15); color:var(--accent3);">OPEN SOURCE</span>
+  <h1 class="ah-title">하네스를 쉽게 만들 수 있게 해주는 오픈소스 생태계</h1>
+  <p class="ah-orig" style="color:var(--text-dim);font-size:13px;margin-top:-4px;margin-bottom:10px;font-style:italic;">Open-Source Harness Ecosystem &mdash; Builders, Components, References</p>
+  <p class="ah-meta">조사일 2026.03 &nbsp;|&nbsp; 풀스택 빌더 / 특화 컴포넌트 / 참고 자원 3개 레이어</p>
+</div>
+
+<div class="container">
+
+  <!-- 1. TL;DR -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">1</div>
+      <h2>TL;DR — 3개의 레이어</h2>
+    </div>
+    <p>하네스 관련 오픈소스는 크게 <strong>3가지 레이어</strong>로 나뉜다: <strong>풀스택 하네스 빌더</strong>(직접 하네스를 구축할 수 있는 프레임워크), <strong>특화 컴포넌트</strong>(하네스의 특정 레이어를 담당), 그리고 <strong>참고 자원</strong>(큐레이션 목록과 논문).</p>
+  </section>
+
+  <!-- 2. 풀스택 빌더 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">2</div>
+      <h2>풀스택 하네스 빌더</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>프로젝트</th><th>Stars</th><th>언어</th><th>핵심 특징</th></tr></thead>
+        <tbody>
+          <tr><td><strong><a href="https://github.com/bytedance/deer-flow" target="_blank">DeerFlow</a></strong> (ByteDance)</td><td>47.6k</td><td>Python</td><td>가장 인기. 서브에이전트 오케스트레이션, 메모리, 샌드박스, 확장 가능한 스킬 시스템. LangGraph 기반. 멀티모델 지원</td></tr>
+          <tr><td><strong><a href="https://github.com/langchain-ai/deepagents" target="_blank">Deep Agents</a></strong> (LangChain)</td><td>17.6k</td><td>Python</td><td>"Batteries-included" 하네스. 계획도구, 파일시스템, 서브에이전트, 컨텍스트 자동 압축. TUI CLI 포함</td></tr>
+          <tr><td><strong><a href="https://github.com/langchain-ai/open-swe" target="_blank">Open SWE</a></strong> (LangChain)</td><td>8.5k</td><td>Python</td><td>조직 내부 코딩 에이전트 구축 특화. Slack/Linear/GitHub 트리거, 클라우드 샌드박스, PR 자동 생성</td></tr>
+          <tr><td><strong><a href="https://github.com/MaxGfeller/open-harness" target="_blank">Open Harness</a></strong></td><td>&mdash;</td><td>TypeScript</td><td>Vercel AI SDK 기반. <strong>모델 무관(model-agnostic)</strong>. Claude Code/Codex 같은 것을 자체 앱에 임베딩하고 싶을 때</td></tr>
+          <tr><td><strong><a href="https://news.ycombinator.com/item?id=46641362" target="_blank">Gambit</a></strong></td><td>&mdash;</td><td>&mdash;</td><td>에이전트의 "OS" 역할. 도구 호출, 계획, 컨텍스트 윈도우 관리를 자동 처리. 개발자 오케스트레이션 최소화 목표</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>선택 가이드</h3>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent3);">Python + LangChain</div><p>DeerFlow 또는 Deep Agents</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">조직 내부 코딩 에이전트</div><p>Open SWE</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">TypeScript + 자체 앱 임베딩</div><p>Open Harness</p></div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">최소 설정으로 빠르게</div><p>Gambit</p></div>
+    </div>
+  </section>
+
+  <!-- 3. 특화 컴포넌트 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">3</div>
+      <h2>특화 컴포넌트</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>프로젝트</th><th>담당 레이어</th><th>핵심 기능</th></tr></thead>
+        <tbody>
+          <tr><td><strong><a href="https://github.com/Michaelliv/agent-harness" target="_blank">Agent Harness Primitives</a></strong></td><td>컨텍스트 관리</td><td>3단계 컨텍스트 주입(시스템·메시지·도구 레벨), 플러그인 아키텍처, 규칙 강제 적용</td></tr>
+          <tr><td><strong><a href="https://github.com/parallax-labs/context-harness" target="_blank">Context Harness</a></strong> (Parallax Labs)</td><td>컨텍스트 엔진</td><td>로컬 퍼스트 지식 수집/검색 엔진. SQLite + 임베딩 + MCP 서버. 파일/Git/S3에서 인덱싱하여 Cursor/Claude에 노출</td></tr>
+          <tr><td><strong><a href="https://github.com/NVIDIA-NeMo/Guardrails" target="_blank">NeMo Guardrails</a></strong> (NVIDIA)</td><td>가드레일</td><td>Colang 언어로 대화 흐름과 안전 규칙 프로그래밍. 토픽 제어, PII 감지, RAG 그라운딩, 탈옥 방지</td></tr>
+          <tr><td><strong><a href="https://github.com/meta-llama/PurpleLlama/tree/main/LlamaFirewall" target="_blank">LlamaFirewall</a></strong> (Meta)</td><td>보안 가드레일</td><td>프롬프트 인젝션 감지, 에이전트 정렬 체크, 코드 정적 분석. AgentDojo 벤치마크 90%+ 공격 차단</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 참고 자원 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">4</div>
+      <h2>참고 자원</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>자원</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><strong><a href="https://github.com/AutoJunjie/awesome-agent-harness" target="_blank">awesome-agent-harness</a></strong></td><td>하네스 관련 도구·프레임워크·리소스 큐레이션 목록</td></tr>
+          <tr><td><strong><a href="https://github.com/bradAGI/awesome-cli-coding-agents" target="_blank">awesome-cli-coding-agents</a></strong></td><td>CLI 코딩 에이전트 + 하네스 인프라 종합 디렉터리</td></tr>
+          <tr><td><strong><a href="https://arxiv.org/abs/2603.05344" target="_blank">arxiv: 2603.05344</a></strong></td><td>"Building Effective AI Coding Agents" &mdash; 스캐폴딩·하네스·컨텍스트 엔지니어링 체계적 정리</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. DeerFlow -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">5</div>
+      <h2>DeerFlow (ByteDance) — 47.6k Stars</h2>
+    </div>
+    <p>v2.0은 처음부터 완전히 재작성. "Deep Research 프레임워크"에서 <strong>프로덕션 레디 에이전트 런타임</strong>으로 전환했다.</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent3);">핵심 기능</div>
+        <ul>
+          <li>서브에이전트 오케스트레이션 (멀티스텝 작업 분해)</li>
+          <li>통합 메모리 시스템 (장기 컨텍스트 유지)</li>
+          <li>샌드박스 실행 (로컬·Docker·Kubernetes)</li>
+          <li>확장 가능한 스킬 시스템 (연구·리포트·슬라이드·이미지·비디오)</li>
+          <li>MCP 서버 + Python 함수 도구 생태계</li>
+          <li>점진적 스킬 로딩</li>
+        </ul>
+      </div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">런타임</div>
+        <ul>
+          <li><strong>지원 모델:</strong> GPT-4/5, Claude, DeepSeek v3.2, Gemini, Kimi 2.5, Doubao</li>
+          <li><strong>메시징:</strong> Telegram, Slack, Feishu/Lark</li>
+          <li><strong>스택:</strong> Python 3.12+, LangGraph/LangChain, FastAPI, Docker/K8s, Node.js 22+</li>
+        </ul>
+      </div>
+    </div>
+    <blockquote>"그대로 사용하거나, 분해해서 자기 것으로 만들라."</blockquote>
+  </section>
+
+  <!-- 6. Deep Agents -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">6</div>
+      <h2>Deep Agents (LangChain) — 17.6k Stars</h2>
+    </div>
+    <p>"Batteries-included" 에이전트 하네스. 최소 설정으로 자율 에이전트를 즉시 실행 가능하다.</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent3);">내장 도구</div>
+        <ul>
+          <li><code>write_todos</code> &mdash; 작업 계획·진행 모니터링</li>
+          <li><code>read_file</code>, <code>write_file</code>, <code>edit_file</code>, <code>ls</code>, <code>glob</code>, <code>grep</code></li>
+          <li><code>execute</code> &mdash; 샌드박스 셸 실행</li>
+          <li><code>task</code> &mdash; 격리 컨텍스트의 서브에이전트 위임</li>
+        </ul>
+      </div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">주요 특징</div>
+        <ul>
+          <li>컨텍스트 자동 요약 (긴 대화 처리)</li>
+          <li>대용량 출력 파일 오프로딩</li>
+          <li>MCP 지원 (<code>langchain-mcp-adapters</code>)</li>
+          <li>LangGraph 스트리밍·퍼시스턴스·체크포인팅</li>
+          <li>TUI CLI (헤드리스, 리모트 샌드박싱, Human-in-the-loop)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Open SWE -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">7</div>
+      <h2>Open SWE (LangChain) — 8.5k Stars</h2>
+    </div>
+    <p>Stripe, Ramp, Coinbase 같은 엘리트 엔지니어링 조직이 배포한 수준의 <strong>내부 코딩 에이전트</strong>를 오픈소스로 구축한 프로젝트.</p>
+    <h3>7가지 설계 기둥</h3>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">1</div><div class="kp-body"><h4>Agent Harness</h4><p>Deep Agents 위에 구축 (포크가 아닌 합성)</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">2</div><div class="kp-body"><h4>Sandbox</h4><p>격리된 클라우드 Linux 환경 (Modal, Daytona, Runloop)</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">3</div><div class="kp-body"><h4>Tool Curation</h4><p>~15개 핵심 도구: <code>execute</code>, <code>fetch_url</code>, <code>commit_and_open_pr</code>, <code>slack_thread_reply</code> 등</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">4</div><div class="kp-body"><h4>Context Engineering</h4><p>AGENTS.md 주입 + Linear/Slack에서 소스 컨텍스트 조립</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">5</div><div class="kp-body"><h4>Orchestration</h4><p>서브에이전트 스포닝 + 미들웨어 (메시지 큐, PR 안전망, 에러 핸들링)</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">6</div><div class="kp-body"><h4>Invocation Surface</h4><p>Slack 중심 + Linear/GitHub 지원 (@openswe 멘션으로 트리거)</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">7</div><div class="kp-body"><h4>Validation</h4><p>프롬프트 기반 테스트 + 자동 PR 폴백</p></div></div>
+  </section>
+
+  <!-- 8. Open Harness -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">8</div>
+      <h2>Open Harness (TypeScript)</h2>
+    </div>
+    <p>Claude Code나 Codex와 같은 것을 <strong>자체 애플리케이션에 임베딩</strong>하고 싶을 때 쓰는 경량 라이브러리.</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent3);">핵심 특징</div>
+        <ul>
+          <li>Vercel AI SDK 기반 &mdash; 한 줄 변경으로 모델/프로바이더 교체</li>
+          <li>파일시스템 도구 (read·write·edit·list·grep·delete)</li>
+          <li>Bash 도구 + MCP 서버 지원</li>
+          <li>서브에이전트 시스템 (부모가 <code>task</code> 도구로 자식 위임)</li>
+          <li>권한 관리</li>
+        </ul>
+      </div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">설계 철학</div>
+        <p>코드 퍼스트, 가볍게, 모델 무관하게.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Agent Harness Primitives -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">9</div>
+      <h2>Agent Harness Primitives</h2>
+    </div>
+    <p>하네스의 <strong>컨텍스트 관리 핵심 원시(primitives)</strong>를 제공한다.</p>
+    <h3>3단계 컨텍스트 주입</h3>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">1</div><div class="kp-body"><h4>시스템 레벨</h4><p>시스템 메시지에 리마인더·few-shot 예시 삽입</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">2</div><div class="kp-body"><h4>메시지 레벨</h4><p>유저 메시지나 도구 응답에 리마인더 부착</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">3</div><div class="kp-body"><h4>도구 레벨</h4><p>특정 도구 호출 시에만 표면화되는 리마인더</p></div></div>
+    <p>커스텀 정지 조건·렌더링·주입 로직 모두 훅으로 구현. 모델에 대한 제안이 아닌 <strong>하네스가 강제하는 규칙</strong>이라는 점이 특징이다.</p>
+  </section>
+
+  <!-- 10. Context Harness -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">10</div>
+      <h2>Context Harness (Parallax Labs)</h2>
+    </div>
+    <p>로컬 퍼스트 <strong>컨텍스트 수집·검색 엔진</strong>.</p>
+    <div class="card-grid">
+      <div class="card"><div class="card-label" style="color:var(--accent3);">인프라</div>
+        <ul>
+          <li><strong>지원 소스:</strong> 파일, Git 리포, S3, Lua 스크립트</li>
+          <li><strong>저장:</strong> SQLite + 임베딩 (fastembed, Ollama, OpenAI)</li>
+          <li><strong>노출:</strong> CLI(<code>ctx</code>) + MCP 호환 HTTP 서버 → Cursor·Claude에서 검색</li>
+        </ul>
+      </div>
+      <div class="card"><div class="card-label" style="color:var(--accent3);">활용 예</div>
+        <ul>
+          <li>인시던트 리포트, ADR, 런북 인덱싱 → 신규 엔지니어가 자연어 질의</li>
+          <li>Obsidian 볼트, 미팅 노트, 리서치 문서를 AI 도구에 연결</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. NeMo Guardrails -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">11</div>
+      <h2>NeMo Guardrails (NVIDIA)</h2>
+    </div>
+    <p><strong>Colang</strong> 언어로 프로그래밍 가능한 가드레일을 LLM 기반 시스템에 추가한다.</p>
+    <ul>
+      <li>토픽 제어 / PII 감지 / RAG 그라운딩 / 탈옥 방지</li>
+      <li>Colang 2.0: 복잡한 가드레일 구성, 고급 RAG 오케스트레이션, 멀티모달 지원</li>
+      <li>병렬 레일 실행으로 레이턴시 감소</li>
+    </ul>
+  </section>
+
+  <!-- 12. LlamaFirewall -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">12</div>
+      <h2>LlamaFirewall (Meta)</h2>
+    </div>
+    <p>AI 에이전트의 <strong>보안 특화 최종 방어선</strong>. Meta 프로덕션에서 사용 중.</p>
+    <h3>3가지 가드레일</h3>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">1</div><div class="kp-body"><h4>PromptGuard 2</h4><p>범용 탈옥 감지기 (SOTA 성능)</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">2</div><div class="kp-body"><h4>Agent Alignment Checks</h4><p>Chain-of-Thought 감사, 프롬프트 인젝션·목표 불일치 탐지</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">3</div><div class="kp-body"><h4>CodeShield</h4><p>온라인 정적 분석 엔진, 안전하지 않은 코드 생성 차단</p></div></div>
+    <div class="hbox hbox-amber">
+      <h4>커스터마이징과 성능</h4>
+      <p>정규식이나 LLM 프롬프트를 작성할 수 있는 사람이면 누구나 보안 가드레일을 빠르게 갱신 가능. AgentDojo 벤치마크에서 공격 성공률 90%+ 감소.</p>
+    </div>
+  </section>
+
+  <!-- 13. 핵심 발견 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15); color:var(--accent3);">13</div>
+      <h2>핵심 발견</h2>
+    </div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">1</div><div class="kp-body"><h4>"이미 만들어진 하네스"와 "하네스 빌더"의 경계가 흐려지고 있다</h4><p>DeerFlow, Deep Agents 모두 "그대로 사용하거나, 분해해서 자기 것으로 만들라"는 철학을 공유한다.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">2</div><div class="kp-body"><h4>가장 활발한 생태계는 LangChain/LangGraph 기반</h4><p>Deep Agents → Open SWE로 이어지는 레이어드 구조.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">3</div><div class="kp-body"><h4>TypeScript 진영은 아직 초기</h4><p>Open Harness가 유일하게 Vercel AI SDK 기반으로 경량 하네스 빌딩을 지원.</p></div></div>
+    <div class="key-point"><div class="kp-num" style="background:rgba(52,211,153,0.15); color:var(--accent3);">4</div><div class="kp-body"><h4>가드레일은 별도 레이어로 분리되는 추세</h4><p>NeMo Guardrails(NVIDIA)와 LlamaFirewall(Meta)이 하네스에 플러그인으로 결합되는 구조.</p></div></div>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="harness_engineering_guide.html"><div><div class="nav-dir">← 통합 가이드</div><div class="nav-title">Harness Engineering 통합 가이드</div></div></a>
+    <a class="nav-btn nav-next" href="harness_engineering_guide.html"><div><div class="nav-dir">메인 →</div><div class="nav-title">통합 가이드로</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

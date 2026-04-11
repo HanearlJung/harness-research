@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toss — Software 3.0 시대, Harness를 통한 조직 생산성 저점 높이기</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">← 통합 가이드</a>
+    <span class="topbar-title">Toss — Harness로 조직 생산성 높이기</span>
+  </div>
+</nav>
+
+<div class="article-hero" style="background:linear-gradient(135deg, rgba(108,138,255,0.12) 0%, rgba(15,17,23,1) 70%);">
+  <span class="ah-company" style="background:rgba(108,138,255,0.15); color:var(--accent);">TOSS</span>
+  <h1 class="ah-title">Software 3.0 시대, Harness를 통한 조직 생산성 저점 높이기</h1>
+  <p class="ah-meta">김용성, 토스페이먼츠 &nbsp;|&nbsp; 2026.02.26 &nbsp;|&nbsp; <a href="https://toss.tech/article/harness-for-team-productivity" target="_blank">원문 보기 ↗</a></p>
+</div>
+
+<div class="container">
+
+  <!-- 1. 현실의 문제 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">1</div>
+      <h2>현실의 문제: "각자도생"</h2>
+    </div>
+    <p>같은 팀의 두 엔지니어가 동일한 AI 도구를 사용하지만, 한 명은 <strong>10분</strong>에 끝내는 작업을 다른 한 명은 <strong>1시간</strong>이 걸립니다. 이 차이는 코딩 실력이 아니라 <strong>컨텍스트 설정 여부</strong>에서 발생합니다.</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">10분 엔지니어</div>
+        <ul>
+          <li>AGENTS.md가 잘 정비되어 있음</li>
+          <li>프로젝트 컨벤션이 문서화됨</li>
+          <li>에이전트가 참조할 예시 코드가 준비됨</li>
+          <li>린터/테스트가 즉각 피드백 제공</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent5);">1시간 엔지니어</div>
+        <ul>
+          <li>에이전트에게 매번 맥락을 설명</li>
+          <li>결과물을 수동으로 검토하고 수정</li>
+          <li>같은 실수를 반복적으로 교정</li>
+          <li>자기만의 노하우가 팀에 공유되지 않음</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hbox hbox-blue">
+      <h4>핵심 차이: 컨텍스트 설정 여부</h4>
+      <p>문제는 개인의 능력이 아니라 <strong>시스템</strong>입니다. 한 엔지니어의 노하우가 팀 전체에 공유되지 않으면, 팀의 생산성은 가장 느린 구성원의 수준에 머무릅니다.</p>
+    </div>
+  </section>
+
+  <!-- 2. The Frictionless Harness -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">2</div>
+      <h2>The Frictionless Harness</h2>
+    </div>
+    <p>토스페이먼츠에서 하네스의 핵심 인터페이스는 <strong>Claude Code TUI(Terminal User Interface)</strong>입니다. 터미널 안에서 자연어와 코드가 자연스럽게 결합되는 환경을 제공합니다.</p>
+    <p>별도의 웹 UI나 IDE 플러그인이 아니라, 엔지니어가 이미 익숙한 <strong>터미널</strong>을 그대로 활용합니다. 이를 통해 도구 전환 비용을 최소화하고, 기존 워크플로우에 자연스럽게 통합됩니다.</p>
+    <div class="key-point">
+      <div class="kp-num" style="background:rgba(108,138,255,0.15); color:var(--accent);">+</div>
+      <div class="kp-body">
+        <h4>마찰 없는 도입</h4>
+        <p>새로운 도구를 도입할 때 가장 큰 장벽은 학습 비용입니다. TUI 기반 하네스는 <code>cd project && claude</code> 한 줄로 시작할 수 있어 도입 장벽이 극히 낮습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Executable SSOT -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">3</div>
+      <h2>Executable SSOT</h2>
+    </div>
+    <p>SSOT(Single Source of Truth)는 기존 소프트웨어 엔지니어링에서도 중요한 원칙이지만, 하네스 환경에서는 의미가 확장됩니다. 사람이 읽는 가이드라인과 LLM이 따르는 지시사항을 <strong>하나의 문서</strong>로 통합합니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>관점</th><th>사람에게</th><th>LLM에게</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>AGENTS.md</strong></td><td>팀 컨벤션 가이드라인</td><td>실행 가능한 지시사항</td></tr>
+          <tr><td><strong>린터 규칙</strong></td><td>코드 품질 기준</td><td>자동 검증 피드백</td></tr>
+          <tr><td><strong>테스트</strong></td><td>기능 명세 문서</td><td>완료 기준 정의</td></tr>
+          <tr><td><strong>타입 정의</strong></td><td>인터페이스 계약</td><td>구현 제약 조건</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>이 "실행 가능한 SSOT"는 사람과 에이전트 모두가 동일한 기준에 따라 작업하게 만들어, 결과물의 일관성을 보장합니다.</p>
+  </section>
+
+  <!-- 4. Raising the Floor -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">4</div>
+      <h2>Raising the Floor</h2>
+    </div>
+    <p>토스의 하네스 전략은 <strong>"천장을 높이는 것"이 아니라 "바닥을 올리는 것"</strong>에 집중합니다. 최고 성과자의 생산성을 더 높이는 것보다, 팀 전체의 최소 수준을 끌어올리는 것이 조직 생산성에 더 큰 영향을 미칩니다.</p>
+    <h3>개인 영역에서 시스템 영역으로 전환</h3>
+    <div class="flow">
+      <div class="flow-step" style="border-color:var(--accent);"><strong>개인 노하우</strong><br>암묵적 지식</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);"><strong>문서화</strong><br>AGENTS.md</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);"><strong>자동화</strong><br>린터/테스트</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);"><strong>시스템화</strong><br>Marketplace</div>
+    </div>
+    <p>개인의 암묵적 지식을 팀의 명시적 시스템으로 전환하는 것이 핵심입니다. 이를 통해 새로운 팀원도 즉시 높은 수준의 생산성을 발휘할 수 있습니다.</p>
+  </section>
+
+  <!-- 5. Why Marketplace? -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">5</div>
+      <h2>Why Marketplace?</h2>
+    </div>
+    <p>하네스 구성 요소를 공유하고 재사용하기 위해 토스는 내부 <strong>Marketplace</strong> 시스템을 구축했습니다. 왜 RAG가 아니라 Marketplace인가?</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">예측 가능성</div>
+        <p><strong>RAG 방식:</strong> 질의에 따라 불확실한 결과. 관련 문서를 찾을 수도, 못 찾을 수도 있음.<br><br><strong>플러그인 방식:</strong> 명시적으로 설치한 하네스 구성요소가 확정적으로 적용됨. 결과가 예측 가능함.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">빠른 실험</div>
+        <p>새로운 하네스 패턴을 Marketplace에 게시하면 팀원들이 즉시 설치하고 실험할 수 있습니다. 효과가 검증되면 팀 기본 설정으로 승격하고, 아니면 쉽게 제거합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Marketplace 1.0 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">6</div>
+      <h2>Marketplace 1.0</h2>
+    </div>
+    <h3>Scenario 1: 규율 준수</h3>
+    <div class="hbox hbox-blue">
+      <h4>main 브랜치 감지 → feature 브랜치 제안</h4>
+      <p>에이전트가 main 브랜치에서 직접 작업하려는 것을 감지하면, 자동으로 feature 브랜치 생성을 제안합니다. Git-flow 규칙을 프롬프트가 아닌 <strong>하네스 레벨에서 강제</strong>합니다.</p>
+    </div>
+    <div class="code-block"># 하네스가 감지하는 상황
+$ git branch
+* main  ← 현재 main 브랜치
+
+# 에이전트의 코드 수정 시도 시 하네스가 자동 개입
+⚠️ main 브랜치에서 직접 수정은 권장되지 않습니다.
+→ feature/payment-refactor 브랜치를 생성할까요? [Y/n]</div>
+
+    <h3>Scenario 2: 워크플로우 전파</h3>
+    <div class="hbox hbox-blue">
+      <h4>/new-feature 명령으로 표준화된 기능 개발 시작</h4>
+      <p>Marketplace에서 설치한 <code>/new-feature</code> 워크플로우는 기능 개발의 전체 흐름을 자동화합니다: 브랜치 생성 → 스캐폴딩 → 구현 → 테스트 → PR 생성.</p>
+    </div>
+    <p>이 워크플로우를 팀 전체가 공유함으로써, 모든 팀원이 동일한 품질과 패턴으로 기능을 개발하게 됩니다. 시니어 엔지니어의 노하우가 워크플로우에 내장되어, 주니어 엔지니어도 같은 수준의 결과물을 만듭니다.</p>
+  </section>
+
+  <!-- 7. 3계층 지식 구조 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">7</div>
+      <h2>3계층 지식 구조</h2>
+    </div>
+    <p>토스의 하네스 지식 체계는 세 계층으로 구성됩니다. 상위 계층이 하위 계층보다 우선합니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>계층</th><th>범위</th><th>내용</th><th>예시</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-blue">Global</span></td>
+            <td>조직 전체</td>
+            <td>공통 코딩 표준, 보안 규칙, 공통 아키텍처 원칙</td>
+            <td>코드 리뷰 기준, 인증/인가 패턴, 로깅 표준</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-amber">Domain</span></td>
+            <td>팀 / 도메인</td>
+            <td>도메인 특화 규칙, 비즈니스 로직 패턴, 도메인 용어</td>
+            <td>결제 처리 규칙, 정산 로직, 리스크 평가 기준</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-green">Local</span></td>
+            <td>프로젝트 / 리포지터리</td>
+            <td>프로젝트 고유 설정, 디렉터리 구조, 실행 방법</td>
+            <td>빌드 명령, 환경 변수, 테스트 실행 방법</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>에이전트는 작업 시 세 계층의 지식을 순서대로 로드합니다. 충돌이 있을 경우 더 구체적인 계층(Local)이 일반적인 계층(Global)을 오버라이드합니다.</p>
+  </section>
+
+  <!-- 8. Data Flywheel -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">8</div>
+      <h2>Data Flywheel</h2>
+    </div>
+    <p>하네스 시스템은 사용될수록 더 나아지는 <strong>선순환(flywheel)</strong> 구조를 가집니다.</p>
+    <div class="flow">
+      <div class="flow-step" style="border-color:var(--accent);">에이전트 사용</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);">패턴 발견</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);">하네스에 반영</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);">품질 향상</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="border-color:var(--accent);">더 많은 사용</div>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">입력: 사용 데이터</div>
+        <p>에이전트가 어떤 작업에서 실패하는지, 어떤 프롬프트가 효과적인지, 어떤 패턴이 반복되는지를 수집합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">처리: 패턴 추출</div>
+        <p>수집된 데이터에서 공통 패턴을 추출하고, 이를 하네스 구성 요소(AGENTS.md 업데이트, 새 린터 규칙, 워크플로우)로 변환합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-label" style="color:var(--accent);">출력: 하네스 개선</div>
+        <p>개선된 하네스는 다음 작업에서 더 높은 성공률을 보이며, 이는 다시 더 많은 사용과 데이터 수집으로 이어집니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 핵심 메시지 -->
+  <section class="article-section">
+    <div class="section-label">
+      <div class="section-icon" style="background:rgba(108,138,255,0.15); color:var(--accent);">9</div>
+      <h2>핵심 메시지</h2>
+    </div>
+    <p>토스페이먼츠의 하네스 전략은 단순히 "AI를 잘 쓰자"가 아닙니다. 개인의 노하우를 조직의 자산으로 전환하고, 시스템으로 팀 전체의 생산성 저점을 높이는 것입니다.</p>
+    <blockquote>
+      "하네스는 개인의 생산성 도구가 아니라, 조직의 지식 인프라다. 한 명의 시니어 엔지니어가 만든 하네스가 팀 전체의 저점을 올린다. 이것이 Software 3.0 시대에서 엔지니어링 리더가 집중해야 할 지점이다."
+      <span class="src">— 김용성, 토스페이먼츠</span>
+    </blockquote>
+    <div class="hbox hbox-blue">
+      <h4>세 줄 요약</h4>
+      <ul>
+        <li><strong>문제:</strong> AI 도구를 사용해도 팀원 간 생산성 격차가 심하다 (각자도생)</li>
+        <li><strong>해결:</strong> 하네스를 시스템화하여 팀 전체에 배포한다 (Marketplace)</li>
+        <li><strong>결과:</strong> 팀 전체의 생산성 저점이 올라가고, 선순환이 시작된다 (Data Flywheel)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Navigation -->
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="article_langchain.html"><div><div class="nav-dir">← 이전</div><div class="nav-title">LangChain — Deep Agents 하네스</div></div></a>
+    <a class="nav-btn nav-next" href="article_wikidocs.html"><div><div class="nav-dir">다음 →</div><div class="nav-title">WikiDocs — 하네스 가이드</div></div></a>
+  </div>
+</div>
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>

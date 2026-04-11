@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사내 지식 저장소 — 사람과 AI가 같은 지식을 읽는 단일 저장소</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .lead { font-size:17px; line-height:1.85; color:var(--text); margin:14px 0 18px; }
+  .lead strong { color:var(--accent3); }
+  .pillar-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:18px 0; }
+  .pillar { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 22px; }
+  .pillar-num { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:8px; background:rgba(108,138,255,0.15); color:var(--accent); font-weight:800; font-size:13px; margin-bottom:10px; }
+  .pillar h4 { font-size:15px; font-weight:700; margin-bottom:8px; }
+  .pillar p { font-size:13.5px; color:var(--text-dim); line-height:1.7; }
+  .signal { background:var(--surface2); border:1px solid var(--border); border-left:3px solid var(--accent3); border-radius:10px; padding:14px 18px; margin:12px 0; font-size:13.5px; color:var(--text-dim); line-height:1.75; }
+  .signal strong { color:var(--accent3); font-weight:700; }
+  .contrast { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0; }
+  .contrast > div { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 22px; }
+  .contrast .before { border-left:3px solid var(--accent5); }
+  .contrast .after { border-left:3px solid var(--accent3); }
+  .contrast h4 { font-size:13px; font-weight:700; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em; }
+  .contrast .before h4 { color:var(--accent5); }
+  .contrast .after h4 { color:var(--accent3); }
+  .contrast p { font-size:13.5px; color:var(--text-dim); line-height:1.7; }
+  .qa { margin:14px 0; }
+  .qa-q { font-size:14.5px; font-weight:700; color:var(--text); margin-top:18px; }
+  .qa-a { font-size:13.5px; color:var(--text-dim); line-height:1.8; margin-top:6px; }
+  @media (max-width:720px) { .contrast { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">&larr; 통합 가이드</a>
+    <span class="topbar-title">사내 지식 저장소</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="article-hero" style="background:linear-gradient(135deg,#0f1117 0%,#1a1d2e 50%,#0f1117 100%);">
+  <div class="ah-company tag tag-green" style="font-size:13px;">Knowledge Context</div>
+  <h1 class="ah-title" style="background:linear-gradient(135deg,#e1e4ed 0%,#34d399 60%,#6c8aff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">사람과 AI가<br>같은 지식을 읽는 단일 저장소</h1>
+  <div class="ah-meta">
+    회사의 의사결정 근거, 고객 맥락, 기술 결정, 운영 노하우를 한 곳에 두고<br>
+    사람은 문서로 읽고, AI는 지시문으로 읽는다
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ========== 1. WHY ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">01</div>
+    <h2>왜 지식 저장소가 먼저인가</h2>
+  </div>
+
+  <p class="lead">AI 도입의 진짜 병목은 모델이 아니라 <strong>맥락(context)</strong>이다. 같은 모델, 같은 프롬프트라도 회사가 무엇을 만들고 누구를 상대하며 어떤 의사결정을 이미 내렸는지를 모르면 결과는 일반론에 머무른다. 사람도 마찬가지다. 신규 입사자가 첫 달을 흘려보내는 이유의 대부분은 능력이 아니라 <strong>회사의 누적 맥락에 접근할 길이 없다</strong>는 것이다.</p>
+
+  <div class="contrast">
+    <div class="before">
+      <h4>지식 저장소가 없을 때</h4>
+      <p>회의록은 노션·구글독스·메신저에 흩어진다. 의사결정 근거는 채팅 어딘가에 있고, 누구도 다시 찾지 못한다. AI에게 작업을 맡길 때마다 같은 배경 설명을 반복해서 붙여 넣는다. 신규 입사자는 옆자리 동료에게 묻는 것이 가장 빠른 방법이 된다.</p>
+    </div>
+    <div class="after">
+      <h4>지식 저장소가 있을 때</h4>
+      <p>모든 맥락이 한 곳에 정리되어 있고, 사람은 검색으로 찾아 읽고 AI는 자동으로 적합한 부분을 골라 읽는다. 새 사람이 들어와도 합의된 답을 같은 자리에서 보고, AI가 만든 결과물도 회사의 실제 결정과 정렬된다.</p>
+    </div>
+  </div>
+
+  <div class="signal">
+    <strong>핵심 관찰.</strong> 사내 AI 도입 프로젝트가 흐지부지되는 가장 흔한 원인은 모델 성능이 아니라, 모델이 읽을 만한 정돈된 회사 지식이 애초에 없다는 것이다. 도구를 먼저 사고 컨텍스트는 나중에 정리하겠다는 순서는 거의 항상 실패한다.
+  </div>
+</div>
+
+<!-- ========== 2. WHAT ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">02</div>
+    <h2>무엇을 두는가</h2>
+  </div>
+
+  <p>지식 저장소에는 회사의 <strong>"왜"와 "무엇"</strong>에 해당하는 모든 것이 들어간다. 코드는 들어가지 않는다. 코드는 별도 저장소에서 관리하고, 지식 저장소에서는 그 코드가 <strong>왜 그렇게 만들어졌는지</strong>를 다룬다.</p>
+
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-num">1</div>
+      <h4>의사결정 기록</h4>
+      <p>중요한 기술·비즈니스 결정의 배경, 고려한 대안, 채택 이유. 시간이 지나도 "왜 이렇게 했더라"를 답할 수 있게 한다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">2</div>
+      <h4>고객·도메인 맥락</h4>
+      <p>각 고객의 사업 구조, 요구사항, 커뮤니케이션 이력, 제약 조건. AI가 작업할 때 실제 상황에 맞는 답을 만들 수 있는 근거.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">3</div>
+      <h4>회의·운영 기록</h4>
+      <p>주간회의, 고객 미팅, 회고. 지나간 결정의 근거가 여기에 남는다. 휘발성 메신저가 아닌 검색 가능한 형태로.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">4</div>
+      <h4>기술·운영 가이드</h4>
+      <p>시스템 구조, 컨벤션, 운영 절차. 사람도 보고 AI도 본다. "신규 입사자에게 알려줘야 하는 것"과 "AI에게 알려줘야 하는 것"이 같은 문서다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">5</div>
+      <h4>개인 작업 공간</h4>
+      <p>각 구성원이 자신의 드래프트와 개인 메모를 두는 영역. 공식 지식과 분리되어 있어, 미완성 생각도 안전하게 쌓을 수 있다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">6</div>
+      <h4>AI 작업 지침</h4>
+      <p>AI가 이 회사에서 일할 때 따라야 하는 규칙. 무엇을 먼저 읽어야 하는지, 무엇을 절대 하면 안 되는지가 명시되어 있다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 3. HOW ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">03</div>
+    <h2>어떻게 작동하는가 — 네 가지 장치</h2>
+  </div>
+
+  <p>지식을 단순히 한 폴더에 모은다고 저장소가 되지는 않는다. 사람과 AI가 동시에 신뢰할 수 있는 저장소가 되려면 다음 네 가지 장치가 필요하다.</p>
+
+  <h3 style="margin-top:22px;">장치 1 — 단일 출처(Single Source of Truth)</h3>
+  <p>같은 사실이 두 곳에 적혀 있으면, 둘은 결국 어긋난다. 저장소는 각 주제마다 <strong>"여기가 정답"이라고 정해진 위치</strong>를 갖는다. 다른 곳에서는 그 위치를 가리키기만 한다.</p>
+  <div class="signal">
+    <strong>이런 장치가 필요하다.</strong> 어떤 정보가 어느 위치에 있어야 하는지 정하는 분류 규칙, 그리고 새로운 문서가 들어올 때 위치를 안내하는 진입 가이드. 이게 없으면 저장소는 한 달 안에 두 번째 노션이 된다.
+  </div>
+
+  <h3>장치 2 — 계층적 안내문</h3>
+  <p>저장소 전체를 한 사람(또는 한 AI)이 통째로 읽기는 불가능하다. 대신 폴더마다 <strong>"이 영역은 이런 내용을 다루며, 어디로 가면 되는지"</strong>를 짧게 알려주는 안내문이 있어야 한다. 깊이 들어갈수록 안내문이 더 구체화되는 구조다.</p>
+  <div class="signal">
+    <strong>이런 장치가 필요하다.</strong> 각 폴더의 진입점 역할을 하는 안내 문서, 그리고 그 안내 문서들이 서로를 어떻게 참조하는지에 대한 규칙. AI는 이 안내문을 읽고 자기가 어느 쪽으로 더 깊이 파야 하는지를 판단한다.
+  </div>
+
+  <h3>장치 3 — 사람용 형식과 AI용 형식의 통합</h3>
+  <p>같은 문서가 사람에게는 가독성 좋은 가이드로 읽히고, AI에게는 정확한 지시문으로 작동해야 한다. 이걸 위해서는 문서마다 <strong>일관된 골격(템플릿)</strong>이 필요하다. 회의록은 회의록의 형식, 의사결정은 의사결정의 형식, 고객 기록은 고객 기록의 형식이 정해져 있어야 사람도 빨리 읽고 AI도 정확히 파싱한다.</p>
+  <div class="signal">
+    <strong>이런 장치가 필요하다.</strong> 문서 유형별 표준 골격(템플릿) 모음, 작성 시 그 골격을 자동으로 불러올 수 있는 입력 도구, 각 문서가 어떤 유형인지를 표시하는 메타데이터 규칙.
+  </div>
+
+  <h3>장치 4 — 이력 관리와 책임 추적</h3>
+  <p>지식은 시간에 따라 바뀐다. 누가 언제 무엇을 어떻게 바꿨는지를 추적할 수 없다면, 그 지식은 신뢰할 수 없다. <strong>모든 변경에 이력이 남고</strong>, 중요한 변경은 검토를 거치며, 잘못된 변경은 되돌릴 수 있어야 한다.</p>
+  <div class="signal">
+    <strong>이런 장치가 필요하다.</strong> 버전 관리 시스템(저장소가 의존할 토대), 개인 작업 영역과 공식 지식 영역의 분리, 공식 영역으로 승격하기 전의 검토 절차. AI가 직접 저장소를 수정할 수 있게 할 때는 더더욱 이 안전망이 필요하다.
+  </div>
+</div>
+
+<!-- ========== 4. EFFECTS ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">04</div>
+    <h2>도입했을 때 달라지는 것</h2>
+  </div>
+
+  <p>이 저장소를 운영하기 시작하면, 회사 안에서 정성적으로 다음과 같은 변화가 일어난다. 정량 수치는 회사마다 출발선이 달라 단정하기 어렵지만, 변화의 방향은 일관된다.</p>
+
+  <div class="qa">
+    <div class="qa-q">의사결정 속도</div>
+    <div class="qa-a">"이거 예전에 어떻게 결정했더라"를 다시 회의로 끌어내는 일이 줄어든다. 결정 근거가 같은 위치에 누적되고, 새 결정도 같은 형식으로 쌓인다. 결과적으로 같은 논의를 반복하는 비용이 줄어든다.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">신규 입사자 적응</div>
+    <div class="qa-a">옆자리 동료를 점유하지 않고도 회사의 누적 맥락에 접근할 수 있게 된다. 입사 첫 주에 읽어야 할 자료가 어디에 있는지가 명확해지고, AI에게 물어보면 같은 답을 한다. 사람 의존도가 낮아진다는 뜻이다.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">AI 산출물의 품질</div>
+    <div class="qa-a">같은 모델, 같은 프롬프트라도 결과가 회사의 실제 의사결정과 정렬된다. 일반론이 아니라 우리 회사의 답이 나온다. AI가 답을 만들기 전에 지식 저장소를 자동으로 참조하기 때문이다.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">반복 질문의 감소</div>
+    <div class="qa-a">"이거 어디에 있어요?"의 빈도가 줄어든다. 같은 질문이 두세 번 나오면 그 자체가 저장소에 새 항목을 만들어야 한다는 신호가 된다. 조직이 자라면서도 개인 단위 의사소통 부담이 비례해서 늘지 않는다.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">조직 지식의 휘발 방지</div>
+    <div class="qa-a">사람이 떠나도 그 사람이 알고 있던 결정 근거와 작업 맥락이 남는다. 회사가 누적해 온 판단력을 다음 사람과 다음 AI가 계속 이어받을 수 있다.</div>
+  </div>
+</div>
+
+<!-- ========== 5. WHO ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">05</div>
+    <h2>누구에게 맞는가</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent3);">맞는 조직</div>
+      <ul>
+        <li>의사결정과 도메인 지식이 사람 머리에 흩어져 있다는 자각이 있는 조직</li>
+        <li>AI를 본격적으로 업무에 들여놓고 싶지만, 매번 컨텍스트를 붙여 넣는 비효율을 느끼는 조직</li>
+        <li>조직이 자라면서 신규 입사자 온보딩에 시간이 점점 더 걸리는 조직</li>
+        <li>같은 결정을 두 번 세 번 다시 논의하는 일이 잦은 조직</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent5);">아직 이른 조직</div>
+      <ul>
+        <li>구성원이 한두 명이고 모두가 모든 것을 머리에 두고 있는 단계</li>
+        <li>핵심 업무가 아직 자리 잡지 않아 무엇이 "지식"이 될지 불명확한 단계</li>
+        <li>문서화 자체에 대한 합의가 아직 없는 조직 — 도구보다 합의가 먼저 필요하다</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 6. STARTING ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">06</div>
+    <h2>어떻게 시작하나</h2>
+  </div>
+
+  <p>완성된 저장소를 한 번에 만들려고 하면 실패한다. 빈 폴더 구조부터 시작해서 실제 일을 하면서 채워 가는 것이 유일하게 작동하는 방식이다.</p>
+
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-num">A</div>
+      <h4>골격 합의</h4>
+      <p>의사결정·고객·회의·기술·개인 영역의 큰 분류만 먼저 정한다. 깊은 폴더 구조는 나중에 자라난다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">B</div>
+      <h4>가장 자주 쓰는 문서 유형의 템플릿</h4>
+      <p>회의록·의사결정·고객 기록 정도부터 표준 골격을 정한다. 처음부터 모든 유형을 다 만들 필요 없다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">C</div>
+      <h4>실제 일로 채우기</h4>
+      <p>다음 회의록부터, 다음 의사결정부터 새 저장소에 적는다. 과거를 모두 옮기려 하지 말고, 새 것이 자라게 둔다.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">D</div>
+      <h4>AI 연결</h4>
+      <p>저장소가 어느 정도 차오르면 AI에게 이 저장소를 우선 읽도록 지시문을 둔다. 이때부터 사람과 AI가 같은 지식을 공유한다.</p>
+    </div>
+  </div>
+
+  <div class="signal" style="border-left-color:var(--accent);">
+    <strong>가장 흔한 실패 패턴.</strong> "완벽한 구조를 먼저 설계하고 그다음에 사람들을 옮기게 하자"는 접근. 이건 거의 항상 빈 저장소로 끝난다. 반대로 작동하는 방식은, 다음 회의 한 건을 새 저장소에 적는 것에서 시작해서, 거기서부터 필요한 구조가 자라나게 두는 것이다.
+  </div>
+</div>
+
+<!-- ========== 7. CLOSING ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">07</div>
+    <h2>한 줄로</h2>
+  </div>
+
+  <blockquote style="font-size:16px;line-height:1.85;">
+    회사가 누적해 온 판단력을 한 곳에 두고, 사람과 AI가 같은 자리에서 그것을 읽고 거기에 더 쓰게 하는 것. 이것이 사내 지식 저장소가 하는 일이다. 도구의 문제가 아니라 <strong>회사의 기억을 어떤 형태로 둘 것인가</strong>의 문제다.
+  </blockquote>
+
+  <p style="margin-top:18px;color:var(--text-dim);font-size:13.5px;">이 저장소 위에 코딩 에이전트를 얹으면 또 다른 그림이 생긴다 &mdash; 지식이 코드 작성의 근거가 되고, 코드 작성의 결과가 다시 지식으로 되돌아온다. 그 구조는 <a href="coding_harness_blueprint.html" style="color:var(--accent);">Knowledge Context &times; Coding Harness</a> 페이지에서 다룬다.</p>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="container">
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="harness_engineering_guide.html"><div><div class="nav-dir">&larr; 메인</div><div class="nav-title">Harness Engineering 통합 가이드</div></div></a>
+    <a class="nav-btn nav-next" href="coding_harness_blueprint.html"><div><div class="nav-dir">다음 &rarr;</div><div class="nav-title">Knowledge Context &times; Coding Harness</div></div></a>
+  </div>
+</div>
+
+
+<!-- GISCUS COMMENTS -->
+<div class="container" style="margin-top:50px;margin-bottom:60px;">
+  <div style="border-top:1px solid var(--border);padding-top:36px;">
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:6px;color:var(--text);">댓글</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:18px;">GitHub 계정으로 자유롭게 의견을 남겨 주세요.</p>
+    <script src="https://giscus.app/client.js"
+            data-repo="GISCUS_REPO_PLACEHOLDER"
+            data-repo-id="GISCUS_REPO_ID_PLACEHOLDER"
+            data-category="General"
+            data-category-id="GISCUS_CATEGORY_ID_PLACEHOLDER"
+            data-mapping="pathname"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="dark_dimmed"
+            data-lang="ko"
+            crossorigin="anonymous"
+            async>
+    </script>
+  </div>
+</div>
+
+</body>
+</html>
