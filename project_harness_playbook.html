@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로젝트별 코딩 하네스 적용 플레이북</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .proj-tab-wrap { display:flex; gap:0; margin:20px 0 0; border-bottom:2px solid var(--border); }
+  .proj-tab { padding:12px 24px; font-weight:700; font-size:14px; cursor:default; border-bottom:2px solid transparent; margin-bottom:-2px; color:var(--text-dim); }
+  .proj-tab.active-1 { color:var(--accent4); border-bottom-color:var(--accent4); }
+  .proj-tab.active-2 { color:var(--accent6); border-bottom-color:var(--accent6); }
+  .vs-split { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+  .vs-col { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .vs-col h4 { font-size:14px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .vs-col p,.vs-col li { font-size:13px; color:var(--text-dim); }
+  .vs-col ul { padding-left:16px; }
+  .vs-col li { margin-bottom:4px; }
+  .file-tree { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 22px; font-family:'SF Mono','Fira Code',monospace; font-size:12px; line-height:1.8; color:var(--text-dim); overflow-x:auto; margin:14px 0; white-space:pre; }
+  .file-tree .hi { color:var(--accent3); font-weight:700; }
+  .file-tree .hi2 { color:var(--accent4); font-weight:700; }
+  .file-tree .hi3 { color:var(--accent6); font-weight:700; }
+  .file-tree .dim { color:#555; }
+  .risk-badge { display:inline-block; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; }
+  .risk-high { background:rgba(239,68,68,0.15); color:#f87171; }
+  .risk-med { background:rgba(245,158,11,0.15); color:#fbbf24; }
+  .risk-low { background:rgba(52,211,153,0.15); color:var(--accent3); }
+  .timeline-h { display:flex; gap:0; margin:16px 0; }
+  .tl-block { flex:1; padding:12px 14px; border:1px solid var(--border); text-align:center; }
+  .tl-block:first-child { border-radius:10px 0 0 10px; }
+  .tl-block:last-child { border-radius:0 10px 10px 0; }
+  .tl-block h5 { font-size:12px; font-weight:700; margin-bottom:4px; }
+  .tl-block p { font-size:11px; color:var(--text-dim); }
+  @media(max-width:700px) { .vs-split { grid-template-columns:1fr; } .timeline-h { flex-direction:column; } .tl-block { border-radius:0!important; } .tl-block:first-child { border-radius:10px 10px 0 0!important; } .tl-block:last-child { border-radius:0 0 10px 10px!important; } }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-home" href="harness_engineering_guide.html">&larr; 통합 가이드</a>
+    <span class="topbar-title">프로젝트별 하네스 플레이북</span>
+  </div>
+</nav>
+
+<header class="article-hero" style="background:linear-gradient(135deg,#0f1117 0%,#1d1a15 50%,#0f1117 100%);">
+  <div class="ah-company tag tag-amber" style="font-size:13px;">Playbook</div>
+  <h1 class="ah-title" style="background:linear-gradient(135deg,#f59e0b 0%,#e1e4ed 40%,#38bdf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">신규 프로젝트<br>코딩 하네스 적용</h1>
+  <div class="ah-meta">
+    <span class="tag tag-amber" style="font-size:13px;">P1 절세 상담 AI PB</span>
+    <span class="tag tag-sky" style="font-size:13px;">P2 Claude Code 사용량 대시보드</span>
+    <br>각 프로젝트 특성에 맞춘 구체적 하네스 설계
+  </div>
+</header>
+
+<div class="container">
+
+<!-- ========== 0. COMPARISON ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">00</div>
+    <h2>두 프로젝트 비교</h2>
+  </div>
+
+  <div class="vs-split">
+    <div class="vs-col" style="border-color:rgba(245,158,11,0.3);">
+      <h4><span class="tag tag-amber">P1</span> 절세 상담 AI PB</h4>
+      <div class="table-wrap" style="margin:8px 0;">
+        <table>
+          <tbody>
+            <tr><td><strong>성격</strong></td><td>B2B 외부 서비스 (고객 대면)</td></tr>
+            <tr><td><strong>도메인</strong></td><td>세법, 금융 규제, 재무 데이터</td></tr>
+            <tr><td><strong>핵심 기능</strong></td><td>절세 상담 + 리포트 자동 생성</td></tr>
+            <tr><td><strong>리스크</strong></td><td><span class="risk-high">HIGH</span> 잘못된 세무 조언 = 법적 책임</td></tr>
+            <tr><td><strong>가드레일</strong></td><td>할루시네이션 필터링, 법률 근거 검증 필수</td></tr>
+            <tr><td><strong>예상 스택</strong></td><td>FastAPI + LangGraph + PostgreSQL + PDF생성</td></tr>
+            <tr><td><strong>KC 연결</strong></td><td>IBK 고객 요구사항, 세법 참조 문서, 미팅 기록</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="vs-col" style="border-color:rgba(56,189,248,0.3);">
+      <h4><span class="tag tag-sky">P2</span> Claude Code 사용량 대시보드</h4>
+      <div class="table-wrap" style="margin:8px 0;">
+        <table>
+          <tbody>
+            <tr><td><strong>성격</strong></td><td>내부 서비스 (팀 전용)</td></tr>
+            <tr><td><strong>도메인</strong></td><td>API 사용량, 빌링, 데이터 시각화</td></tr>
+            <tr><td><strong>핵심 기능</strong></td><td>사용량 수집 + 대시보드 + 요금제 추천</td></tr>
+            <tr><td><strong>리스크</strong></td><td><span class="risk-low">LOW</span> 내부 도구, 실패해도 영향 제한적</td></tr>
+            <tr><td><strong>가드레일</strong></td><td>API 키 보호, 비용 임계값 알림</td></tr>
+            <tr><td><strong>예상 스택</strong></td><td>Next.js + Anthropic API + SQLite + Chart.js</td></tr>
+            <tr><td><strong>KC 연결</strong></td><td>기술 컨벤션, API 문서, 비용 분석 ADR</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="hbox hbox-blue">
+    <h4>하네스 설계 원칙: 프로젝트 리스크에 비례하여 하네스 복잡도를 결정</h4>
+    <p>P1(절세 AI)은 고위험 → <strong>Heavy Harness</strong> (엄격한 가드레일, 검증 레이어, 도메인 스킬).<br>P2(대시보드)는 저위험 → <strong>Light Harness</strong> (기본 훅 + CLAUDE.md면 충분).</p>
+  </div>
+</div>
+
+<!-- ========== P1: TAX AI ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(245,158,11,0.15);color:var(--accent4);">P1</div>
+    <h2>절세 상담 AI PB — Heavy Harness</h2>
+  </div>
+
+  <!-- P1 Architecture -->
+  <h3>아키텍처 개요</h3>
+  <div class="flow" style="flex-wrap:wrap;">
+    <div class="flow-step" style="border-color:var(--accent4);font-size:12px;">사용자 질의<br><small style="color:var(--text-dim);">세무 상담 요청</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent);font-size:12px;">AI PB Agent<br><small style="color:var(--text-dim);">LangGraph 오케스트레이션</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent3);font-size:12px;">세법 RAG<br><small style="color:var(--text-dim);">법률 근거 검색</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent5);font-size:12px;">가드레일<br><small style="color:var(--text-dim);">할루시네이션 필터</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent2);font-size:12px;">리포트 생성<br><small style="color:var(--text-dim);">PDF 자동 출력</small></div>
+  </div>
+
+  <!-- P1 CLAUDE.md -->
+  <h3>CLAUDE.md</h3>
+  <div class="code-block" style="font-size:11.5px;line-height:1.8;"># IBK 절세 상담 AI PB
+
+## Stack
+- Backend: FastAPI + Python 3.12 + LangGraph
+- DB: PostgreSQL 16 (고객 데이터) + ChromaDB (세법 벡터)
+- Report: WeasyPrint (PDF 생성)
+- Infra: Docker Compose (dev), K8s (prod)
+
+## Commands
+- `make dev` — 개발 서버 + DB + ChromaDB 시작
+- `make test` — 전체 테스트 (유닛 + 세법 정확도 테스트)
+- `make lint` — ruff + mypy strict
+- `make report-test` — 샘플 리포트 생성 및 검증
+
+## Critical Domain Rules
+- 모든 세무 조언에는 반드시 법적 근거(조문 번호)를 포함해야 함
+- 숫자 계산은 Python 코드로 검증 (LLM 직접 계산 금지)
+- 고객 데이터(이름, 소득, 자산)는 로그에 절대 출력 금지
+- 리포트 생성 시 반드시 "본 자료는 참고용이며 법적 효력이 없습니다" 면책 조항 포함
+
+## Anti-patterns
+- ❌ LLM에게 세금 직접 계산 시키기 → ✅ 계산 로직은 Python 함수로 구현
+- ❌ 세법 조문 번호를 모델이 기억에 의존 → ✅ RAG로 실시간 검색
+- ❌ 고객 PII를 프롬프트에 포함 → ✅ 익명화된 ID만 사용
+- ❌ PDF 템플릿 하드코딩 → ✅ Jinja2 템플릿 분리
+
+## Knowledge Context 참조
+- 고객 요구사항: knowledge-context/context/business/clients/
+- 아키텍처 결정: knowledge-context/context/decisions/
+- 세법 참조: knowledge-context/context/tech/references/tax-law/
+- IBK 미팅 기록: knowledge-context/context/projects/2026/IBK_AI_TAX_REPORT/
+
+## Session Rules
+- 한 번에 하나의 기능만 작업
+- 세법 관련 코드 변경 시 반드시 정확도 테스트 실행
+- 완료 후 git commit + claude-progress.txt 업데이트</div>
+
+  <!-- P1 Hooks -->
+  <h3>Hooks 설정</h3>
+  <div class="code-block" style="font-size:11.5px;line-height:1.8;">// .claude/settings.json
+{
+  "permissions": {
+    "allow": [
+      "Bash(make dev)", "Bash(make test)", "Bash(make lint)",
+      "Bash(make report-test)", "Bash(git *)", "Bash(python *)"
+    ],
+    "deny": [
+      "Bash(curl *)",        // 외부 API 직접 호출 차단
+      "Bash(rm -rf *)"       // 위험 명령 차단
+    ]
+  },
+  "hooks": {
+    "PostEdit": [
+      {
+        "command": "ruff check . --fix 2>&1 | tail -5; mypy . --strict 2>&1 | grep 'error' || true",
+        "description": "린트 + 타입체크 (에러만 표면화)"
+      }
+    ],
+    "PreCommit": [
+      {
+        "command": "make test 2>&1 | grep -E 'FAIL|ERROR|세법정확도' || echo ''",
+        "description": "유닛테스트 + 세법 정확도 테스트"
+      },
+      {
+        "command": "grep -rn 'print.*name\\|print.*income\\|print.*asset' src/ && echo '⚠️ PII 로깅 감지!' || true",
+        "description": "PII 로깅 감지 가드레일"
+      }
+    ]
+  }
+}</div>
+
+  <!-- P1 Skills -->
+  <h3>도메인 특화 Skills</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent4);">tax-law-rag/</div>
+      <p>세법 조문 검색 스킬. ChromaDB에서 관련 법률 조항을 검색하고 조문 번호와 함께 반환. 계산 공식도 포함.</p>
+      <div class="code-block" style="font-size:11px;margin-top:8px;">SKILL.md 핵심:
+- 세법 조회 시 반드시 이 스킬 사용
+- scripts/search_tax_law.py 실행
+- 결과에 조문번호 + 시행일 포함 필수</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent2);">report-generator/</div>
+      <p>절세 리포트 PDF 생성 스킬. Jinja2 템플릿 + WeasyPrint. 면책 조항 자동 포함, 고객 정보 마스킹.</p>
+      <div class="code-block" style="font-size:11px;margin-top:8px;">SKILL.md 핵심:
+- templates/ 에서 리포트 템플릿 선택
+- scripts/generate_report.py 실행
+- 출력 전 면책조항 포함 검증</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent5);">tax-calculator/</div>
+      <p>세금 계산 전용 스킬. LLM 계산 금지 원칙을 강제. 모든 세금 계산은 이 스킬의 Python 함수를 통해서만 수행.</p>
+      <div class="code-block" style="font-size:11px;margin-top:8px;">SKILL.md 핵심:
+- 세금 계산 요청 시 반드시 이 스킬 사용
+- scripts/calculate_tax.py 의 함수 호출
+- LLM 직접 계산 = 에러 반환</div>
+    </div>
+  </div>
+
+  <!-- P1 Sub-agents -->
+  <h3>서브 에이전트 구성</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>에이전트</th><th>역할</th><th>모델</th><th>특수 규칙</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tax Researcher</strong></td><td>세법 조문 검색 + 해석</td><td>Sonnet</td><td>tax-law-rag 스킬 필수 사용, 조문번호 없는 응답 거부</td></tr>
+        <tr><td><strong>Calculator</strong></td><td>세금 계산 + 절세 시뮬레이션</td><td>Haiku + Python</td><td>LLM 계산 금지, 모든 숫자는 Python 함수로</td></tr>
+        <tr><td><strong>Report Writer</strong></td><td>리포트 초안 작성 + PDF 생성</td><td>Sonnet</td><td>면책 조항 포함 검증, PII 마스킹</td></tr>
+        <tr><td><strong>Compliance Reviewer</strong></td><td>최종 출력 검증</td><td>Opus</td><td>할루시네이션 체크, 법적 근거 유무, PII 노출 검사</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- P1 KC Connection -->
+  <h3>Knowledge Context 연결 구조</h3>
+  <div class="file-tree"><span class="dim">knowledge-context/context/</span>
+├── business/clients/IBK/         <span class="hi2">← 고객 요구사항, 계약 조건</span>
+├── projects/2026/IBK_AI_TAX_REPORT/
+│   └── meeting_note/             <span class="hi2">← 고객 미팅 기록 (요구사항 변경 추적)</span>
+├── decisions/                    <span class="hi2">← "왜 RAG를 선택했는가" 등 ADR</span>
+├── tech/conventions/             <span class="hi2">← API 설계 원칙, 에러 처리 표준</span>
+└── tech/references/
+    └── <span class="hi">tax-law/</span>               <span class="hi2">← NEW: 세법 참조 문서 (에이전트 학습용)</span></div>
+
+  <div class="hbox hbox-amber">
+    <h4>P1 하네스의 핵심: 신뢰성 > 속도</h4>
+    <p>잘못된 세무 조언은 법적 문제를 초래합니다. 따라서 이 프로젝트의 하네스는 <strong>모든 출력이 법적 근거를 가지도록 강제</strong>하는 것이 최우선입니다. Compliance Reviewer(Opus)가 최종 관문 역할을 합니다.</p>
+  </div>
+</div>
+
+<!-- ========== P2: DASHBOARD ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">P2</div>
+    <h2>Claude Code 사용량 대시보드 — Light Harness</h2>
+  </div>
+
+  <!-- P2 Architecture -->
+  <h3>아키텍처 개요</h3>
+  <div class="flow" style="flex-wrap:wrap;">
+    <div class="flow-step" style="border-color:var(--accent6);font-size:12px;">Anthropic API<br><small style="color:var(--text-dim);">사용량 데이터 수집</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent);font-size:12px;">Backend<br><small style="color:var(--text-dim);">집계 + 저장</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent3);font-size:12px;">Dashboard<br><small style="color:var(--text-dim);">시각화 + 추이</small></div>
+    <span class="flow-arrow">&rarr;</span>
+    <div class="flow-step" style="border-color:var(--accent4);font-size:12px;">Recommender<br><small style="color:var(--text-dim);">요금제 추천</small></div>
+  </div>
+
+  <!-- P2 CLAUDE.md -->
+  <h3>CLAUDE.md</h3>
+  <div class="code-block" style="font-size:11.5px;line-height:1.8;"># Claude Code Usage Dashboard
+
+## Stack
+- Frontend: Next.js 15 + TypeScript + Tailwind + Chart.js
+- Backend: Next.js API Routes
+- DB: SQLite (usage_logs.db)
+- External: Anthropic Admin API
+
+## Commands
+- `npm run dev` — 개발 서버 (port 3000)
+- `npm test` — vitest 실행
+- `npm run lint` — eslint + prettier
+- `npm run build` — 프로덕션 빌드
+
+## Key Rules
+- API 키는 .env.local에만 저장 (절대 코드에 하드코딩 금지)
+- 사용량 데이터는 1시간 단위로 집계 (실시간 X)
+- 차트 라이브러리는 Chart.js만 사용 (D3 등 추가 금지)
+- 요금제 추천 로직은 rules-based (LLM 사용하지 않음)
+
+## Anti-patterns
+- ❌ API 키를 소스코드에 포함 → ✅ process.env.ANTHROPIC_ADMIN_KEY
+- ❌ 매 요청마다 API 호출 → ✅ SQLite 캐시 + 주기적 동기화
+- ❌ 복잡한 상태관리 라이브러리 → ✅ React Server Components + fetch
+
+## Session Rules
+- 한 번에 하나의 페이지/기능만 작업
+- UI 변경 시 브라우저에서 직접 확인 후 완료 처리</div>
+
+  <!-- P2 Hooks -->
+  <h3>Hooks 설정 (간소화)</h3>
+  <div class="code-block" style="font-size:11.5px;line-height:1.8;">// .claude/settings.json
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm *)", "Bash(npx *)", "Bash(git *)"
+    ]
+  },
+  "hooks": {
+    "PostEdit": [
+      {
+        "command": "npx tsc --noEmit 2>&1 | head -20 || true",
+        "description": "타입체크 (에러만)"
+      }
+    ],
+    "PreCommit": [
+      {
+        "command": "grep -rn 'ANTHROPIC_\\|sk-ant-' src/ --include='*.ts' --include='*.tsx' && echo '⚠️ API 키 노출!' || true",
+        "description": "API 키 노출 감지"
+      }
+    ]
+  }
+}</div>
+
+  <!-- P2: Simple, no heavy skills needed -->
+  <h3>스킬 &amp; 서브에이전트 (최소 구성)</h3>
+  <p>내부 도구이므로 별도 스킬 없이 CLAUDE.md + Hooks만으로 충분합니다. 필요 시 추후 추가.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-label" style="color:var(--accent6);">필요한 스킬: 없음</div>
+      <p>도메인이 단순하고, Anthropic API 문서는 이미 모델 학습 데이터에 포함. CLAUDE.md에 핵심 규칙만 명시하면 충분.</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--accent6);">서브 에이전트: 선택적</div>
+      <p>단독 에이전트로 충분. 복잡해지면 UI 에이전트(Sonnet)와 데이터 에이전트(Haiku)를 분리하는 정도.</p>
+    </div>
+  </div>
+
+  <!-- P2 KC Connection -->
+  <h3>Knowledge Context 연결 구조</h3>
+  <div class="file-tree"><span class="dim">knowledge-context/context/</span>
+├── tech/conventions/             <span class="hi3">← 코딩 컨벤션, TypeScript 표준</span>
+├── decisions/                    <span class="hi3">← "왜 Chart.js를 선택했는가" ADR</span>
+└── tech/references/
+    └── <span class="hi">anthropic-api/</span>         <span class="hi3">← NEW: Anthropic Admin API 참조</span></div>
+
+  <div class="hbox hbox-blue" style="border-color:rgba(56,189,248,0.2);background:rgba(56,189,248,0.05);">
+    <h4>P2 하네스의 핵심: 속도 > 완벽함</h4>
+    <p>내부 도구는 빠르게 만들고 빠르게 개선하는 게 중요합니다. 무거운 가드레일보다 <strong>기본 훅(타입체크 + API키 검사)만으로 충분</strong>합니다. 에이전트가 자유롭게 실험하도록 허용하세요.</p>
+  </div>
+</div>
+
+<!-- ========== SIDE BY SIDE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">VS</div>
+    <h2>하네스 구성 비교표</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구성 요소</th><th><span class="tag tag-amber">P1</span> 절세 AI PB</th><th><span class="tag tag-sky">P2</span> 사용량 대시보드</th></tr></thead>
+      <tbody>
+        <tr><td><strong>CLAUDE.md</strong></td><td>~50줄, 도메인 규칙 + 안티패턴 + KC 참조</td><td>~30줄, 스택 + 명령어 + 기본 규칙</td></tr>
+        <tr><td><strong>Hooks</strong></td><td>PostEdit(린트+타입) + PreCommit(테스트+PII검사)</td><td>PostEdit(타입체크) + PreCommit(API키검사)</td></tr>
+        <tr><td><strong>Skills</strong></td><td>3개 (세법RAG, 리포트생성, 세금계산)</td><td>0개 (필요 시 추후 추가)</td></tr>
+        <tr><td><strong>서브 에이전트</strong></td><td>4개 (Researcher, Calculator, Writer, Reviewer)</td><td>1개 (단독) 또는 선택적 2개</td></tr>
+        <tr><td><strong>가드레일 강도</strong></td><td><span class="risk-high">HIGH</span> PII 보호, 법적 근거 필수, 면책 조항</td><td><span class="risk-low">LOW</span> API 키 보호만</td></tr>
+        <tr><td><strong>테스트</strong></td><td>유닛 + 세법 정확도 + 리포트 검증</td><td>유닛 + 타입체크</td></tr>
+        <tr><td><strong>KC 연결</strong></td><td>고객요구사항 + ADR + 세법참조 + 미팅기록</td><td>컨벤션 + ADR + API참조</td></tr>
+        <tr><td><strong>Initializer</strong></td><td>필수 (복잡한 환경: DB + ChromaDB + 세법 인덱스)</td><td>선택 (npm install 정도)</td></tr>
+        <tr><td><strong>Progress 추적</strong></td><td>필수 (멀티세션 장기 작업)</td><td>선택 (단기 작업 위주)</td></tr>
+        <tr><td><strong>예상 구축 시간</strong></td><td>~2주</td><td>~3일</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== HARNESS INIT ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(52,211,153,0.15);color:var(--accent3);">HI</div>
+    <h2>harness-init: 하네스 자동 생성 스킬</h2>
+  </div>
+
+  <p>P1, P2 모두 <strong>수동으로 CLAUDE.md/hooks/init.sh를 만들지 않습니다</strong>. 내부 스킬 하나로 자동 생성합니다.</p>
+
+  <div class="vs-split">
+    <div class="vs-col" style="border-color:rgba(245,158,11,0.3);">
+      <h4><span class="tag tag-amber">P1</span> 절세 AI에 실행하면</h4>
+      <p>스택 감지: Python + FastAPI + LangGraph + Docker<br>프로파일: <strong>Heavy</strong> (외부 서비스, 금융 도메인)</p>
+      <ul>
+        <li>CLAUDE.md에 도메인 규칙 + PII 보호 자동 포함</li>
+        <li>PreCommit에 시크릿 스캔 + PII 검사 훅 자동 설정</li>
+        <li>features.json 자동 생성</li>
+        <li>KC 참조 경로 자동 삽입</li>
+      </ul>
+    </div>
+    <div class="vs-col" style="border-color:rgba(56,189,248,0.3);">
+      <h4><span class="tag tag-sky">P2</span> 대시보드에 실행하면</h4>
+      <p>스택 감지: Next.js + TypeScript + SQLite<br>프로파일: <strong>Light</strong> (내부 도구, 저위험)</p>
+      <ul>
+        <li>CLAUDE.md에 스택 + 명령어만 간결하게</li>
+        <li>PostEdit 타입체크 + PreCommit 시크릿 스캔만</li>
+        <li>features.json 미생성</li>
+        <li>KC 연결 선택적</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-block" style="font-size:12px;"># 개발자가 할 일: 이것 하나면 끝
+$ cd my-new-project
+$ /harness-init
+
+# 스킬이 자동으로:
+# 1. package.json / pyproject.toml 읽어서 스택 감지
+# 2. "외부 서비스? 내부 도구?" 질문
+# 3. Heavy/Medium/Light 프로파일 결정
+# 4. CLAUDE.md + settings.json + init.sh + progress.txt 생성
+# 5. 생성된 파일 검증 (줄 수, JSON 유효성, 실행 권한)</div>
+
+  <div class="hbox hbox-green">
+    <h4>이 스킬이 KC에 등록되면</h4>
+    <p><code>context/ai-agent-skills/harness-init/</code>에 저장 → <code>sync_agent_skill.py</code>로 Claude/Codex 런타임에 배포. 모든 프로젝트에서 동일한 품질의 하네스가 자동 생성됩니다. 팀이 커져도 하네스 품질 편차가 없습니다.</p>
+  </div>
+</div>
+
+<!-- ========== SHARED LAYER ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">SH</div>
+    <h2>공통 레이어: 팀 하네스 템플릿</h2>
+  </div>
+
+  <p>두 프로젝트 모두에 적용되는 <strong>Oneline AI 팀 공통 하네스</strong>를 KC에 저장하고, 프로젝트별로 상속합니다.</p>
+
+  <div class="file-tree"><span class="dim">knowledge-context/context/</span>
+├── ai-agent-skills/
+│   └── <span class="hi">harness-init/</span>                <span class="dim"># NEW: 하네스 자동 생성 스킬</span>
+│       ├── SKILL.md                     <span class="dim"># 스킬 정의 + 실행 흐름</span>
+│       ├── scripts/detect_stack.py      <span class="dim"># 기술 스택 자동 감지</span>
+│       ├── scripts/generate_harness.py  <span class="dim"># 프로파일 기반 파일 생성</span>
+│       └── scripts/validate_harness.py  <span class="dim"># 생성 결과 무결성 검증</span>
+└── tech/conventions/
+    └── <span class="hi">coding-harness-template/</span>     <span class="dim"># 팀 공통 하네스 템플릿</span>
+        ├── CLAUDE.md.template
+        ├── settings.json.template
+        ├── init.sh.template
+        └── AGENTS.md</div>
+
+  <h3>팀 공통 규칙 (Global Layer)</h3>
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <div class="card" style="text-align:center;padding:16px;">
+      <div style="font-size:20px;margin-bottom:6px;">&#128274;</div>
+      <div class="card-label">API 키 보호</div>
+      <p>모든 프로젝트에서 PreCommit 훅으로 키 노출 감지</p>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div style="font-size:20px;margin-bottom:6px;">&#9989;</div>
+      <div class="card-label">타입 안전성</div>
+      <p>PostEdit 훅으로 타입체크 자동 실행 (TS strict / mypy)</p>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div style="font-size:20px;margin-bottom:6px;">&#128221;</div>
+      <div class="card-label">진행 기록</div>
+      <p>세션 종료 시 claude-progress.txt + git commit</p>
+    </div>
+    <div class="card" style="text-align:center;padding:16px;">
+      <div style="font-size:20px;margin-bottom:6px;">&#128279;</div>
+      <div class="card-label">KC 참조</div>
+      <p>CLAUDE.md에 KC 경로 명시, ADR 피드백 루프</p>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TIMELINE ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15);color:var(--accent5);">TL</div>
+    <h2>실행 타임라인</h2>
+  </div>
+
+  <h3><span class="tag tag-sky">P2</span> 대시보드 (먼저 시작 — 빠른 성공 경험)</h3>
+  <div class="timeline-h">
+    <div class="tl-block" style="background:rgba(56,189,248,0.05);">
+      <h5 style="color:var(--accent6);">Day 1</h5>
+      <p>CLAUDE.md 작성<br>Hooks 설정<br>init.sh 작성</p>
+    </div>
+    <div class="tl-block" style="background:rgba(56,189,248,0.05);">
+      <h5 style="color:var(--accent6);">Day 2</h5>
+      <p>에이전트에게 기본 UI 위임<br>API 연동 스캐폴딩</p>
+    </div>
+    <div class="tl-block" style="background:rgba(56,189,248,0.05);">
+      <h5 style="color:var(--accent6);">Day 3</h5>
+      <p>대시보드 차트 구현<br>요금제 추천 로직<br>내부 배포</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px;"><span class="tag tag-amber">P1</span> 절세 AI PB (이후 시작 — 충분한 설계)</h3>
+  <div class="timeline-h">
+    <div class="tl-block" style="background:rgba(245,158,11,0.05);">
+      <h5 style="color:var(--accent4);">Week 1</h5>
+      <p>CLAUDE.md 작성<br>KC에 세법 참조 구축<br>Hooks + 가드레일</p>
+    </div>
+    <div class="tl-block" style="background:rgba(245,158,11,0.05);">
+      <h5 style="color:var(--accent4);">Week 2</h5>
+      <p>3개 스킬 개발<br>(세법RAG, 리포트, 계산)<br>서브에이전트 구성</p>
+    </div>
+    <div class="tl-block" style="background:rgba(245,158,11,0.05);">
+      <h5 style="color:var(--accent4);">Week 3</h5>
+      <p>Initializer Agent<br>Feature List JSON<br>멀티세션 테스트</p>
+    </div>
+    <div class="tl-block" style="background:rgba(245,158,11,0.05);">
+      <h5 style="color:var(--accent4);">Week 4</h5>
+      <p>Compliance Review<br>E2E 검증<br>리포트 품질 테스트</p>
+    </div>
+  </div>
+
+  <div class="hbox hbox-green" style="margin-top:20px;">
+    <h4>권장 순서: P2 먼저 → P1</h4>
+    <p>P2(대시보드)를 3일 만에 완성하여 <strong>"하네스가 실제로 작동한다"는 팀 내 신뢰</strong>를 먼저 확보하세요. 이 경험이 P1(절세 AI)의 더 복잡한 하네스를 설계할 때 판단력의 기반이 됩니다. P2에서 발견한 실수 패턴을 P1의 CLAUDE.md Anti-patterns에 선제적으로 반영할 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- ========== FEEDBACK LOOP ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(108,138,255,0.15);color:var(--accent);">FL</div>
+    <h2>지식 피드백 루프</h2>
+  </div>
+
+  <p>두 프로젝트 모두 코딩 과정에서 <strong>KC로 지식이 돌아오는 루프</strong>를 만들어야 합니다.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>코딩 중 발생하는 이벤트</th><th>KC에 기록할 내용</th><th>KC 위치</th></tr></thead>
+      <tbody>
+        <tr><td>아키텍처 선택 (예: "왜 ChromaDB?")</td><td>기술 ADR</td><td><code>context/decisions/</code></td></tr>
+        <tr><td>에이전트 반복 실수 발견</td><td>CLAUDE.md Anti-pattern 추가 + KC 컨벤션 업데이트</td><td><code>context/tech/conventions/</code></td></tr>
+        <tr><td>고객 요구사항 변경 (미팅 후)</td><td>미팅 기록 + 요구사항 문서 갱신</td><td><code>context/business/clients/</code></td></tr>
+        <tr><td>새로운 스킬 개발 완료</td><td>공유 스킬로 등록 + sync</td><td><code>context/ai-agent-skills/</code></td></tr>
+        <tr><td>검증된 CLAUDE.md 패턴</td><td>팀 공통 템플릿으로 승격</td><td><code>context/tech/conventions/coding-harness-template/</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <blockquote style="border-left-color:var(--accent3);">
+    코딩 하네스는 한 번 만들고 끝나는 것이 아닙니다. <strong>에이전트의 실수가 CLAUDE.md를 개선하고, 개선된 CLAUDE.md가 다음 에이전트의 실수를 방지하는 순환</strong>이 핵심입니다.
+    <span class="src">&mdash; Mitchell Hashimoto: "에이전트가 실수할 때마다, 그 실수가 다시는 발생하지 않도록 엔지니어링하라"</span>
+  </blockquote>
+</div>
+
+<!-- ========== ONBOARDING ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15);color:var(--accent2);">ON</div>
+    <h2>새 개발자 온보딩: P1/P2에 투입될 때</h2>
+  </div>
+
+  <div class="vs-split">
+    <div class="vs-col" style="border-color:rgba(245,158,11,0.3);">
+      <h4><span class="tag tag-amber">P1</span> 절세 AI에 합류</h4>
+      <ol style="padding-left:18px;font-size:13px;">
+        <li>레포 클론 + <code>init.sh</code> 실행 (5분)</li>
+        <li><code>CLAUDE.md</code> 읽기 &mdash; 도메인 규칙, PII 규칙 숙지 (10분)</li>
+        <li>KC에서 IBK 고객 요구사항 + ADR 읽기 (15분)</li>
+        <li><code>claude-progress.txt</code> + git log로 현재 상태 파악 (5분)</li>
+        <li>작업 브랜치 생성 후 작은 기능부터 시작</li>
+        <li>훅이 PII/타입/시크릿을 자동으로 잡아주므로 <strong>도메인 규칙을 다 외울 필요 없음</strong></li>
+      </ol>
+    </div>
+    <div class="vs-col" style="border-color:rgba(56,189,248,0.3);">
+      <h4><span class="tag tag-sky">P2</span> 대시보드에 합류</h4>
+      <ol style="padding-left:18px;font-size:13px;">
+        <li>레포 클론 + <code>npm install</code> (3분)</li>
+        <li><code>CLAUDE.md</code> 읽기 (3분)</li>
+        <li><code>npm run dev</code>로 대시보드 확인 (1분)</li>
+        <li>작업 브랜치 생성 후 바로 작업 시작</li>
+        <li>타입체크 훅이 알아서 에러를 잡아줌</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="hbox hbox-purple">
+    <h4>하네스의 온보딩 효과</h4>
+    <p>CLAUDE.md는 <strong>사람에게는 프로젝트 가이드, 에이전트에게는 명령서</strong>. 새 개발자와 AI가 같은 문서 하나로 동시에 온보딩됩니다. 훅과 가드레일이 실수를 자동으로 막아주기 때문에, "규칙 숙지 기간" 없이 첫날부터 안전하게 코드를 작성할 수 있습니다.</p>
+  </div>
+</div>
+
+<!-- ========== KPI ========== -->
+<div class="article-section">
+  <div class="section-label">
+    <div class="section-icon" style="background:rgba(56,189,248,0.15);color:var(--accent6);">KP</div>
+    <h2>하네스 성과 측정 (프로젝트별)</h2>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>KPI</th><th><span class="tag tag-amber">P1</span> 절세 AI</th><th><span class="tag tag-sky">P2</span> 대시보드</th></tr></thead>
+      <tbody>
+        <tr><td><strong>에이전트 자율 완료율</strong></td><td>목표 60%+ (도메인 복잡도 높음)</td><td>목표 90%+ (단순 CRUD)</td></tr>
+        <tr><td><strong>훅 차단 건수</strong></td><td>PII 노출, 타입 에러, 면책 조항 누락</td><td>API 키 노출, 타입 에러</td></tr>
+        <tr><td><strong>반복 실수 재발률</strong></td><td>Anti-pattern 추가 후 0건 목표</td><td>Anti-pattern 추가 후 0건 목표</td></tr>
+        <tr><td><strong>세션 핸드오프 성공률</strong></td><td>100% (멀티세션 필수)</td><td>해당 없음 (단일 세션 위주)</td></tr>
+        <tr><td><strong>온보딩 시간</strong></td><td>첫 PR까지 &lt;1일</td><td>첫 PR까지 &lt;2시간</td></tr>
+        <tr><td><strong>리포트 정확도</strong></td><td>법적 근거 포함율 100%</td><td>해당 없음</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="container">
+  <div class="article-nav">
+    <a class="nav-btn nav-prev" href="coding_harness_blueprint.html"><div><div class="nav-dir">&larr; 이전</div><div class="nav-title">코딩 하네스 구축 블루프린트</div></div></a>
+    <a class="nav-btn nav-next" href="harness_engineering_guide.html"><div><div class="nav-dir">메인 &rarr;</div><div class="nav-title">Harness Engineering 통합 가이드</div></div></a>
+  </div>
+</div>
+
+</body>
+</html>
